@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hangout</title>
+<style>
+:root{--bg:#1b1c27;--p:#252738;--s:#33364d;--t:#eceef7;--m:#9aa0b8;--a:#7c6cff;--r:#ff4d7d}
+*{box-sizing:border-box;margin:0}
+body{font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);height:100dvh;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--s);border-radius:10px;padding:.55rem .9rem}
+input{background:var(--s);border:0;border-radius:10px;padding:.65rem .8rem;outline:0}
+.hide{display:none!important}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-style:normal;flex:none;color:#fff}
+#setup{position:fixed;inset:0;display:grid;place-items:center;padding:1rem}
+#setup form{background:var(--p);padding:1.5rem;border-radius:18px;width:min(22rem,100%);display:grid;gap:.8rem}
+#setup h1{font-size:1.5rem}
+#sw{display:flex;gap:.5rem}
+#sw i{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+#sw i.on{border-color:#fff}
+.go{background:var(--a);font-weight:700}
+#app{height:100dvh;display:flex;flex-direction:column-reverse;padding-bottom:env(safe-area-inset-bottom)}
+nav{display:flex;background:var(--p)}
+nav button{flex:1;border-radius:0;background:none;padding:.8rem;font-size:1.2rem;opacity:.55}
+nav button.on{opacity:1;box-shadow:inset 0 -3px var(--a)}
+main{flex:1;min-height:0}
+section{height:100%;display:flex;flex-direction:column}
+#chans{display:flex;gap:.4rem;padding:.6rem;overflow-x:auto;background:var(--p);flex:none}
+#chans button{white-space:nowrap;background:var(--s)}
+#chans button.on{background:var(--a)}
+#msgs,#posts,#plist{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.7rem}
+.m{display:flex;gap:.6rem}
+.m small,.hd small{color:var(--m);margin-left:.3rem}
+.m p{overflow-wrap:anywhere}
+#send,#post{display:flex;gap:.5rem;padding:.6rem;background:var(--p);flex:none}
+#send input,#post input[type=text]{flex:1;min-width:0}
+#post input[type=file]{width:6.5rem;padding:.4rem}
+.card{background:var(--p);border-radius:14px;overflow:hidden}
+.hd{display:flex;gap:.6rem;align-items:center;padding:.6rem}
+.card img{width:100%;display:block;max-height:70vh;object-fit:cover}
+.ac{display:flex;gap:.5rem;padding:.5rem .6rem}
+.ac button{background:none;padding:.2rem .4rem}
+.card p{padding:0 .8rem .6rem;overflow-wrap:anywhere}
+.cm{color:var(--m)}
+.u{display:flex;align-items:center;gap:.7rem;background:var(--p);padding:.6rem;border-radius:12px}
+.u span{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:#555}
+.dot.on{background:#3ddc84}
+@media(min-width:800px){
+ #app{flex-direction:row}
+ nav{flex-direction:column;width:72px}
+ #chat,#feed,#people{max-width:760px;margin:0 auto;width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="setup" class="hide">
+  <form id="sf">
+    <h1>Welcome 👋</h1>
+    <input id="nm" placeholder="Pick a username" maxlength="20" required minlength="2" autocomplete="off">
+    <div id="sw"></div>
+    <button class="go">Join</button>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <nav>
+    <button data-v="chat" class="on" title="Chat">💬</button>
+    <button data-v="feed" title="Feed">🖼️</button>
+    <button data-v="people" title="People">👥</button>
+  </nav>
+  <main>
+    <section id="chat">
+      <div id="chans"></div>
+      <div id="msgs"></div>
+      <form id="send"><input id="txt" placeholder="Message" autocomplete="off"><button class="go">Send</button></form>
+    </section>
+    <section id="feed" class="hide">
+      <form id="post"><input type="file" id="file" accept="image/*"><input type="text" id="cap" placeholder="Write a caption" autocomplete="off"><button class="go">Post</button></form>
+      <div id="posts"></div>
+    </section>
+    <section id="people" class="hide"><div id="plist"></div></section>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, orderBy, limit, onSnapshot, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Firebase config
+const cfg = {
+  apiKey: "AIzaSyBu5465sF4JgEEL8sY6GJLoJTsETdTJobc",
+  authDomain: "zapp-f722d.firebaseapp.com",
+  projectId: "zapp-f722d",
+  appId: "1:13719903132:web:0be2ad803bfeea52000659"
+};
+
+const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const COLORS = ["#7c6cff", "#ff4d7d", "#22c3a6", "#e08a00", "#3a8dff", "#c84bff"];
+const tm = t => new Date(t).toLocaleString([], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+const av = (n, c) => `<i class="av" style="background:${esc(c)}">${esc((n || "?")[0].toUpperCase())}</i>`;
+let me = null, cur = "channels/general", unsub = null, color = COLORS[0];
+
+// ----- sign in (anonymous) + profile -----
+$("#sw").innerHTML = COLORS.map((c, i) => `<i style="background:${c}" data-c="${c}" class="${i ? "" : "on"}"></i>`).join("");
+$("#sw").onclick = e => {
+  if (!e.target.dataset.c) return;
+  color = e.target.dataset.c;
+  document.querySelectorAll("#sw i").forEach(x => x.classList.toggle("on", x === e.target));
+};
+
+onAuthStateChanged(auth, async u => {
+  if (!u) { await signInAnonymously(auth); return; }
+  const s = await getDoc(doc(db, "users", u.uid));
+  me = { uid: u.uid, ...(s.exists() ? s.data() : {}) };
+  if (s.exists()) start(); else $("#setup").classList.remove("hide");
+});
+
+$("#sf").onsubmit = async e => {
+  e.preventDefault();
+  me.name = $("#nm").value.trim(); me.color = color;
+  await setDoc(doc(db, "users", me.uid), { name: me.name, color, seen: Date.now() });
+  $("#setup").classList.add("hide");
+  start();
+};
+
+async function start() {
+  $("#app").classList.remove("hide");
+  for (const c of ["general", "random"]) await setDoc(doc(db, "channels", c), { name: c }, { merge: true });
+  setInterval(() => updateDoc(doc(db, "users", me.uid), { seen: Date.now() }), 60000);
+  onSnapshot(collection(db, "channels"), renderChans);
+  onSnapshot(collection(db, "users"), renderPeople);
+  onSnapshot(query(collection(db, "posts"), orderBy("t", "desc"), limit(30)), renderPosts);
+  openChat("channels/general");
+}
+
+// ----- tabs -----
+document.querySelector("nav").onclick = e => {
+  const v = e.target.dataset.v; if (!v) return;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  ["chat", "feed", "people"].forEach(x => $("#" + x).classList.toggle("hide", x !== v));
+};
+const showTab = v => document.querySelector(`nav [data-v=${v}]`).click();
+
+// ----- chat (channels + DMs share the same code) -----
+function renderChans(s) {
+  const chips = s.docs.map(d => `<button data-p="channels/${d.id}" class="${cur === "channels/" + d.id ? "on" : ""}"># ${esc(d.data().name)}</button>`).join("");
+  $("#chans").innerHTML = chips + `<button id="addc">+</button>`;
+}
+$("#chans").onclick = async e => {
+  if (e.target.id === "addc") {
+    const n = (prompt("New channel name") || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 24);
+    if (n) { await setDoc(doc(db, "channels", n), { name: n }); openChat("channels/" + n); }
+  } else if (e.target.dataset.p) openChat(e.target.dataset.p);
+};
+function openChat(path) {
+  cur = path; if (unsub) unsub();
+  document.querySelectorAll("#chans button").forEach(b => b.classList.toggle("on", b.dataset.p === path));
+  $("#txt").placeholder = path.startsWith("dms/") ? "Direct message" : "Message #" + path.split("/")[1];
+  unsub = onSnapshot(query(collection(db, path + "/messages"), orderBy("t"), limit(100)), s => {
+    const box = $("#msgs");
+    box.innerHTML = s.docs.map(d => { const m = d.data(); return `<div class="m">${av(m.name, m.color)}<div><b>${esc(m.name)}</b><small>${tm(m.t)}</small><p>${esc(m.text)}</p></div></div>`; }).join("") || `<p class="cm">No messages yet. Say hi!</p>`;
+    box.scrollTop = box.scrollHeight;
+  });
+}
+$("#send").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("#txt").value.trim(); if (!text) return;
+  $("#txt").value = "";
+  await addDoc(collection(db, cur + "/messages"), { uid: me.uid, name: me.name, color: me.color, text: text.slice(0, 1000), t: Date.now() });
+};
+
+// ----- people + direct messages -----
+function renderPeople(s) {
+  $("#plist").innerHTML = s.docs.map(d => {
+    const u = d.data(), on = Date.now() - u.seen < 120000;
+    return `<div class="u">${av(u.name, u.color)}<span>${esc(u.name)}</span><i class="dot ${on ? "on" : ""}"></i>${d.id === me.uid ? "" : `<button data-id="${d.id}" data-n="${esc(u.name)}">Message</button>`}</div>`;
+  }).join("");
+}
+$("#plist").onclick = e => {
+  const id = e.target.dataset.id; if (!id) return;
+  openChat("dms/" + [me.uid, id].sort().join("_"));
+  $("#txt").placeholder = "Message " + e.target.dataset.n;
+  showTab("chat");
+};
+
+// ----- feed (photo posts, likes, comments) -----
+const shrink = f => new Promise(r => {
+  const i = new Image();
+  i.onload = () => {
+    const k = Math.min(1, 720 / Math.max(i.width, i.height)), c = document.createElement("canvas");
+    c.width = i.width * k; c.height = i.height * k;
+    c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+    r(c.toDataURL("image/jpeg", .7));
+  };
+  i.src = URL.createObjectURL(f);
+});
+$("#post").onsubmit = async e => {
+  e.preventDefault();
+  const f = $("#file").files[0]; if (!f) return alert("Choose a photo first");
+  const img = await shrink(f);
+  await addDoc(collection(db, "posts"), { uid: me.uid, name: me.name, color: me.color, img, cap: $("#cap").value.slice(0, 300), t: Date.now(), likes: [], comments: [] });
+  $("#file").value = ""; $("#cap").value = "";
+};
+function renderPosts(s) {
+  $("#posts").innerHTML = s.docs.map(d => {
+    const p = d.data(), liked = (p.likes || []).includes(me.uid), cm = p.comments || [];
+    return `<div class="card"><div class="hd">${av(p.name, p.color)}<b>${esc(p.name)}</b><small>${tm(p.t)}</small></div>
+      ${String(p.img).startsWith("data:image/") ? `<img src="${esc(p.img)}" alt="post">` : ""}
+      <div class="ac"><button data-a="like" data-id="${d.id}">${liked ? "❤️" : "🤍"} ${(p.likes || []).length}</button><button data-a="cm" data-id="${d.id}">💬 ${cm.length}</button></div>
+      ${p.cap ? `<p><b>${esc(p.name)}</b> ${esc(p.cap)}</p>` : ""}
+      ${cm.map(c => `<p class="cm"><b>${esc(c.name)}</b> ${esc(c.text)}</p>`).join("")}</div>`;
+  }).join("") || `<p class="cm">No posts yet. Be the first!</p>`;
+}
+$("#posts").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const ref = doc(db, "posts", b.dataset.id);
+  if (b.dataset.a === "like") {
+    const liked = (await getDoc(ref)).data().likes.includes(me.uid);
+    await updateDoc(ref, { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) });
+  } else {
+    const text = (prompt("Add a comment") || "").trim().slice(0, 200);
+    if (text) await updateDoc(ref, { comments: arrayUnion({ uid: me.uid, name: me.name, text, t: Date.now() }) });
+  }
+};
+</script>
+</body>
+</html>
