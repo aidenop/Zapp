@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zapp</title>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f3fa;--fg:#1c1c1e;--mute:#6e6e73;--glass:rgba(255,255,255,.55);--hi:rgba(255,255,255,.85);--edge:rgba(255,255,255,.75);--line:rgba(0,0,0,.08);--blue:#0095f6;--red:#ed4956;--spring:cubic-bezier(.34,1.56,.64,1);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--fg)}
+[data-theme=dark]{--bg:#09090d;--fg:#f5f5f7;--mute:#a0a0aa;--glass:rgba(44,44,58,.5);--hi:rgba(255,255,255,.14);--edge:rgba(255,255,255,.16);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(35% 35% at 15% 20%,rgba(214,41,118,.3),transparent),radial-gradient(35% 35% at 85% 15%,rgba(79,91,213,.3),transparent),radial-gradient(40% 40% at 70% 90%,rgba(254,218,117,.28),transparent);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,3%) scale(1.1) rotate(4deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes pop{40%{transform:scale(1.4)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-24px)}}
+@keyframes fill{to{width:100%}}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+input,textarea,select{font:inherit;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+
+.glass{background:var(--glass);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 10px 40px rgba(0,0,0,.12);border-radius:26px}
+.logo{font-family:"Grand Hotel",cursive;font-weight:400;font-size:3.2rem;margin:0 0 .5rem;text-align:center}
+.muted{color:var(--mute);font-weight:600;margin:0}
+.muted-s{color:var(--mute);font-size:.8rem}
+.blue{color:var(--blue)}
+.link-btn{font-weight:600;font-size:.85rem}
+.error{color:#e0245e;font-size:.85rem;min-height:1em}
+.grow{flex:1}
+.empty{text-align:center;color:var(--mute);padding:40px 16px;font-size:.9rem}
+.btn{background:linear-gradient(180deg,#34b0ff,#0095f6);color:#fff;border-radius:14px;padding:9px 16px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .3s var(--spring)}
+.btn:active{transform:scale(.94)}
+.btn.sm{padding:7px 16px}
+.btn.gray{background:var(--glass);color:var(--fg);border:1px solid var(--edge);box-shadow:none}
+
+/* auth */
+#auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.auth-card{padding:30px 40px;width:350px;max-width:100%;text-align:center;animation:rise .6s var(--spring)}
+.auth-card.small{padding:20px}
+.auth-card form{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.auth-card input{font-size:.8rem}
+.or{display:flex;align-items:center;gap:16px;margin:18px 0;color:var(--mute);font-size:.8rem;font-weight:600}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* sidebar */
+.side{position:fixed;left:12px;top:12px;bottom:12px;width:232px;padding:8px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.side .logo{text-align:left;font-size:2rem;padding:18px 14px 10px;margin:0}
+.side a,.side button{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;width:100%;font-size:1rem;transition:background .25s,transform .35s var(--spring)}
+.side .logo a{padding:0;display:inline;background:none}
+.side i{font-style:normal;font-size:1.4rem;width:28px;display:inline-flex;justify-content:center;transition:transform .35s var(--spring)}
+.side a:hover,.side button:hover{background:var(--glass)}
+.side a:hover i,.side button:hover i{transform:scale(1.2) rotate(-6deg)}
+.side a:active,.side button:active{transform:scale(.95)}
+.side .on{background:var(--hi);box-shadow:inset 0 1px 0 var(--edge),0 4px 14px rgba(0,0,0,.08)}
+.side .on span{font-weight:700}
+.side .bottom{margin-top:auto;position:relative}
+#me-av .av{width:28px;height:28px;font-size:.75rem;border:0}
+#more{position:absolute;bottom:60px;left:0;width:230px;padding:8px;animation:rise .3s var(--spring)}
+#more button{display:block;width:100%;text-align:left;padding:12px;border-radius:14px}
+#more button:hover{background:var(--hi)}
+
+/* panel */
+#panel{position:fixed;left:256px;top:12px;bottom:12px;width:380px;padding:20px;z-index:4;overflow-y:auto;animation:slidein .45s var(--spring)}
+#panel h2{font-size:1.5rem;margin:12px 0 20px}
+#panel input{width:100%;margin-bottom:12px}
+
+/* layout */
+.center{margin-left:256px;display:flex;justify-content:center;gap:48px;padding:24px 16px}
+#view{width:min(470px,100%)}
+#view.wide{width:min(935px,100%)}
+#view>*{animation:rise .5s var(--spring) both}
+.rail{width:320px;padding-top:16px}
+.me,.urow{display:flex;align-items:center;gap:12px;padding:8px 10px;font-size:.88rem;border-radius:16px}
+.urow.on{background:var(--hi)}
+
+/* avatars + stories */
+.av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#e8e8f0,#cfd0e0);color:#333;border:2px solid var(--bg);display:grid;place-items:center;font-weight:600;text-transform:uppercase;object-fit:cover}
+img.av{display:block}
+.ring{display:inline-flex;padding:3px;border-radius:50%;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);transition:transform .4s var(--spring)}
+.ring.plain{background:var(--line)}
+.ring.sm .av{width:32px;height:32px;font-size:.8rem}
+.ring.lg .av{width:120px;height:120px;font-size:2.8rem}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px;margin-bottom:16px}
+.story{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;min-width:66px;cursor:pointer;position:relative}
+.story:hover .ring{transform:scale(1.08) rotate(8deg)}
+.story .plus{position:absolute;right:4px;top:42px;background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:.8rem;border:2px solid var(--bg)}
+
+/* posts */
+.post{padding:6px 14px 12px;margin-bottom:20px;font-size:.9rem}
+.post header{display:flex;align-items:center;gap:8px;padding:10px 0}
+.post img.pic{width:100%;display:block;border-radius:18px;background:var(--line);aspect-ratio:4/5;object-fit:cover}
+.post p{margin:4px 0}
+.actions{display:flex;gap:14px;align-items:center;padding:10px 0 6px}
+.actions button{font-size:1.5rem;transition:transform .3s var(--spring)}
+.actions button:active{transform:scale(.8)}
+.actions i{font-style:normal;display:inline-block}
+.liked i{animation:pop .45s var(--spring)}
+.cmt{display:flex;margin-top:6px}
+.cmt input{flex:1;border:0;background:transparent;padding:6px 0}
+.cmt button{color:var(--blue);font-weight:600}
+
+/* profile + grid */
+.phead{display:flex;gap:40px;padding:24px;align-items:center;margin-bottom:16px}
+.prow{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.prow h2{font-size:1.25rem;font-weight:400;margin:0}
+.stats{display:flex;gap:32px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:14px;transition:transform .35s var(--spring)}
+.grid img:hover{transform:scale(1.03)}
+
+/* messages */
+.dm{display:grid;grid-template-columns:340px 1fr;gap:12px;height:calc(100vh - 48px)}
+.dm>.glass{display:flex;flex-direction:column;overflow:hidden}
+.dm-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+#chats,.msgs{flex:1;overflow-y:auto;padding:8px 14px}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.b{max-width:70%;padding:9px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);align-self:flex-start;animation:rise .3s var(--spring)}
+.b.me{align-self:flex-end;background:linear-gradient(135deg,#7a5cff,#0095f6);color:#fff;border:0}
+#send{display:flex;gap:8px;padding:12px}
+#send input{flex:1;border-radius:22px}
+
+/* story viewer */
+#sv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);backdrop-filter:blur(20px);display:grid;place-items:center;animation:rise .35s var(--spring)}
+#sv>img{max-height:92vh;max-width:min(420px,96vw);border-radius:20px;object-fit:contain}
+.bars,.svh{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,92vw);display:flex}
+.bars{top:16px;gap:4px}
+.bars i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+.bars i::after{content:"";display:block;height:100%;background:#fff;width:0}
+.bars .done::after{width:100%}
+.bars .run::after{animation:fill 5s linear forwards}
+.svh{top:30px;align-items:center;gap:10px;color:#fff}
+.svh .av{width:32px;height:32px;font-size:.8rem}
+.svh button{margin-left:auto;font-size:1.2rem;color:#fff}
+
+/* dialogs */
+dialog{color:var(--fg);padding:0;width:min(420px,92vw)}
+dialog[open]{animation:rise .4s var(--spring)}
+dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+dialog form{display:flex;flex-direction:column;gap:10px;padding:20px}
+dialog h2{margin:0;font-size:1rem;text-align:center}
+
+/* responsive */
+@media(max-width:1160px){.rail{display:none}}
+@media(max-width:1160px) and (min-width:768px){.side{width:76px}.side span,.side .logo{display:none}.center{margin-left:100px}#panel{left:100px}}
+@media(max-width:767px){
+  .side{inset:auto 10px 10px 10px;width:auto;flex-direction:row;justify-content:space-around;padding:6px;border-radius:30px}
+  .side .logo,.side span{display:none}
+  .side a,.side button{justify-content:center;width:auto;padding:10px}
+  .side .bottom{margin-top:0}
+  #more{bottom:64px;right:0;left:auto}
+  #panel{left:10px;right:10px;width:auto;bottom:84px}
+  .center{margin:0 0 90px;padding:12px}
+  .dm{grid-template-columns:1fr;height:calc(100vh - 110px)}
+  .dm.open .dm-list,.dm:not(.open) .dm-thread{display:none}
+  .phead{gap:20px}
+  .ring.lg .av{width:80px;height:80px}
+}
+@media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="auth" hidden>
+  <section class="auth-card glass">
+    <h1 class="logo">Zapp</h1>
+    <p id="auth-sub" class="muted" hidden>Sign up to see photos from your friends.</p>
+    <form id="auth-form">
+      <input id="username" placeholder="Username" autocomplete="username" hidden>
+      <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
+      <button class="btn" id="auth-submit">Log in</button>
+    </form>
+    <div class="or"><span>OR</span></div>
+    <button class="link-btn" id="guest">Continue as guest</button>
+    <p id="auth-error" class="error" role="alert"></p>
+  </section>
+  <section class="auth-card glass small">
+    <span id="auth-switch-text">Don't have an account?</span>
+    <button class="link-btn blue" id="auth-switch">Sign up</button>
+  </section>
+</main>
+
+<div id="app" hidden>
+  <nav class="side glass">
+    <h1 class="logo"><a href="#/">Zapp</a></h1>
+    <a href="#/" data-nav="home"><i>🏠</i><span>Home</span></a>
+    <button id="b-search"><i>🔍</i><span>Search</span></button>
+    <a href="#/explore" data-nav="explore"><i>🧭</i><span>Explore</span></a>
+    <a href="#/messages" data-nav="messages"><i>💬</i><span>Messages</span></a>
+    <button id="b-notif"><i>❤️</i><span>Notifications</span></button>
+    <button id="b-create"><i>➕</i><span>Create</span></button>
+    <a id="b-me" data-nav="profile"><i id="me-av"></i><span>Profile</span></a>
+    <div class="bottom">
+      <div id="more" class="glass" hidden><button id="theme"></button><button id="logout">Log out</button></div>
+      <button id="b-more"><i>☰</i><span>More</span></button>
+    </div>
+  </nav>
+
+  <aside id="panel" class="glass" hidden>
+    <h2 id="panel-title"></h2>
+    <input id="panel-q" placeholder="Search" autocomplete="off">
+    <div id="panel-body"></div>
+  </aside>
+
+  <div class="center">
+    <section id="view"></section>
+    <aside class="rail" id="rail" hidden></aside>
+  </div>
+
+  <div id="sv" hidden></div>
+
+  <dialog id="new" class="glass">
+    <form id="new-form">
+      <h2>Create</h2>
+      <select id="ctype"><option value="post">Post</option><option value="story">Story (24 hours)</option></select>
+      <input id="file" type="file" accept="image/*">
+      <input id="img-url" type="url" placeholder="...or paste an image URL">
+      <textarea id="caption" rows="3" placeholder="Write a caption..."></textarea>
+      <button class="btn">Share</button>
+      <button type="button" class="link-btn" data-close>Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="edit" class="glass">
+    <form id="edit-form">
+      <h2>Edit profile</h2>
+      <input id="e-name" placeholder="Name" maxlength="40">
+      <textarea id="e-bio" rows="3" placeholder="Bio" maxlength="150"></textarea>
+      <label class="muted-s">Profile photo <input id="e-file" type="file" accept="image/*"></label>
+      <button class="btn">Save</button>
+      <button type="button" class="link-btn" data-close>Cancel</button>
+    </form>
+  </dialog>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, setDoc, getDoc, getDocs, onSnapshot, query, where, orderBy, limit,
+  doc, updateDoc, writeBatch, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBu5465sF4JgEEL8sY6GJLoJTsETdTJobc",
+  authDomain: "zapp-f722d.firebaseapp.com",
+  projectId: "zapp-f722d",
+  storageBucket: "zapp-f722d.firebasestorage.app",
+  messagingSenderId: "13719903132",
+  appId: "1:13719903132:web:0be2ad803bfeea52000659",
+};
+const USERS = "zapp_users", POSTS = "zapp_posts", STORIES = "zapp_stories", NOTIFS = "zapp_notifs", CHATS = "zapp_chats";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const $ = (id) => document.getElementById(id), $$ = (s) => document.querySelectorAll(s);
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const okSrc = (s) => (/^(https?:\/\/|data:image\/)/.test(s || "") ? s : "");
+const av = (n, pic) => okSrc(pic) ? `<img class="av" src="${esc(pic)}" alt="">` : `<span class="av">${esc((n || "?")[0])}</span>`;
+const ring = (n, cls = "", pic = "") => `<span class="ring ${cls}">${av(n, pic)}</span>`;
+const ago = (t) => { const s = t ? Date.now() / 1000 - t.seconds : 0;
+  return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : s < 604800 ? Math.floor(s / 86400) + "d" : Math.floor(s / 604800) + "w"; };
+const rows = (snap) => snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+const byNew = (a, b) => (b.createdAt?.seconds ?? 9e9) - (a.createdAt?.seconds ?? 9e9);
+const chatId = (a, b) => [a, b].sort().join("_");
+const newUser = (n) => ({ username: n, usernameLower: n.toLowerCase(), name: "", bio: "", avatar: "", followers: [], following: [], createdAt: serverTimestamp() });
+const shrink = (file, max) => new Promise((ok) => {
+  const img = new Image();
+  img.onload = () => {
+    const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = img.width * r; c.height = img.height * r;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    ok(c.toDataURL("image/jpeg", 0.72));
+  };
+  img.src = URL.createObjectURL(file);
+});
+
+/* ---------- dark mode ---------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("zapp-theme", t);
+  $("theme").textContent = t === "dark" ? "☀️  Switch to light" : "🌙  Switch to dark";
+}
+setTheme(localStorage.getItem("zapp-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* ---------- auth ---------- */
+const ERR = {
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/email-already-in-use": "That email is already registered.",
+  "auth/weak-password": "Use at least 6 characters.",
+  "auth/operation-not-allowed": "Turn this sign-in method on in Firebase > Authentication.",
+};
+const fail = (e) => ($("auth-error").textContent = ERR[e.code] || e.message);
+let me, mine, busy = false, signup = false;
+
+$("auth-switch").onclick = () => {
+  signup = !signup;
+  $("username").hidden = !signup; $("username").required = signup; $("auth-sub").hidden = !signup;
+  $("password").autocomplete = signup ? "new-password" : "current-password";
+  $("auth-submit").textContent = signup ? "Sign up" : "Log in";
+  $("auth-switch").textContent = signup ? "Log in" : "Sign up";
+  $("auth-switch-text").textContent = signup ? "Have an account?" : "Don't have an account?";
+  $("auth-error").textContent = "";
+};
+$("auth-form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    if (signup) {
+      const name = $("username").value.trim();
+      if (!/^[a-z0-9_.]{3,20}$/i.test(name)) throw { message: "Username: 3-20 letters, numbers, _ or ." };
+      busy = true;
+      const c = await createUserWithEmailAndPassword(auth, $("email").value, $("password").value);
+      const taken = !(await getDocs(query(collection(db, USERS), where("usernameLower", "==", name.toLowerCase()), limit(1)))).empty;
+      if (taken) { await c.user.delete(); throw { message: "That username is taken." }; }
+      await setDoc(doc(db, USERS, c.user.uid), newUser(name));
+      busy = false; boot(c.user);
+    } else await signInWithEmailAndPassword(auth, $("email").value, $("password").value);
+  } catch (err) { busy = false; fail(err); }
+};
+$("guest").onclick = () => signInAnonymously(auth).catch(fail);
+$("logout").onclick = () => { location.hash = ""; signOut(auth); };
+onAuthStateChanged(auth, (u) => {
+  if (busy) return;
+  if (u) boot(u); else { me = null; $("auth").hidden = false; $("app").hidden = true; }
+});
+
+async function boot(user) {
+  me = user;
+  const ref = doc(db, USERS, user.uid);
+  let s = await getDoc(ref);
+  if (!s.exists() || !s.data().username) {
+    const base = user.isAnonymous ? "guest_" + user.uid.slice(0, 5)
+      : (user.email.split("@")[0].replace(/[^a-z0-9_.]/gi, "").slice(0, 20) || "user");
+    await setDoc(ref, newUser(base), { merge: true });
+    s = await getDoc(ref);
+  }
+  mine = { followers: [], following: [], ...s.data(), uid: user.uid };
+  $("auth").hidden = true; $("app").hidden = false;
+  $("me-av").innerHTML = av(mine.username, mine.avatar);
+  $("b-me").href = "#/u/" + mine.username;
+  route();
+}
+
+/* ---------- routing ---------- */
+let offs = [], stories = {};
+addEventListener("hashchange", () => me && route());
+$$("[data-nav=home]").forEach((a) => (a.onclick = () => { if (!location.hash || location.hash === "#/") route(); }));
+
+async function route() {
+  offs.forEach((f) => f()); offs = [];
+  closePanel();
+  const [, page, a1, a2] = location.hash.split("/");
+  const key = page === "u" ? (decodeURIComponent(a1 || "") === mine.username ? "profile" : "") : page || "home";
+  $$("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === key));
+  const v = $("view");
+  v.classList.toggle("wide", ["explore", "u", "messages"].includes(page));
+  $("rail").hidden = true;
+  v.innerHTML = '<p class="empty">Loading...</p>';
+  try {
+    if (page === "explore") await explore(v);
+    else if (page === "u") await profile(v, decodeURIComponent(a1 || ""));
+    else if (page === "messages") messages(v, a1, decodeURIComponent(a2 || ""));
+    else await home(v);
+  } catch (e) { v.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+}
+
+/* ---------- views ---------- */
+const userRow = (u) => `<div class="urow"><a href="#/u/${esc(u.username)}">${ring(u.username, "sm", u.avatar)}</a>
+  <a class="grow" href="#/u/${esc(u.username)}"><b>${esc(u.username)}</b></a>
+  <button class="link-btn blue" data-follow="${u.uid}" data-on="0">Follow</button></div>`;
+const grid = (ps) => `<div class="grid">${ps.map((p) => `<img src="${esc(okSrc(p.imageUrl))}" alt="" loading="lazy">`).join("")}</div>`;
+
+async function home(v) {
+  const ids = [me.uid, ...mine.following].slice(0, 30), day = Date.now() / 1000 - 86400;
+  const [ps, ss, us] = await Promise.all([
+    getDocs(query(collection(db, POSTS), where("uid", "in", ids))),
+    getDocs(query(collection(db, STORIES), where("uid", "in", ids))),
+    getDocs(query(collection(db, USERS), limit(12))),
+  ]);
+  const posts = rows(ps).sort(byNew);
+  stories = {};
+  rows(ss).filter((s) => (s.createdAt?.seconds ?? 9e9) > day).sort((a, b) => byNew(b, a)).forEach((s) => (stories[s.uid] ||= []).push(s));
+  const others = us.docs.map((d) => ({ ...d.data(), uid: d.id }))
+    .filter((u) => u.username && u.uid !== me.uid && !mine.following.includes(u.uid));
+  const who = Object.keys(stories).filter((u) => u !== me.uid).map((u) => stories[u][0]);
+  v.innerHTML = `<div class="stories glass">
+    <div class="story" data-story="${me.uid}">${stories[me.uid] ? ring(mine.username, "", mine.avatar) : ring(mine.username, "plain", mine.avatar)}<span class="plus" data-addstory>+</span>Your story</div>
+    ${who.map((s) => `<div class="story" data-story="${s.uid}">${ring(s.username, "", s.pic)}${esc(s.username.slice(0, 10))}</div>`).join("")}</div>
+    ${posts.length ? posts.map(postHTML).join("") : '<p class="empty glass">Your feed is empty. Search for people and follow them to see their posts here.</p>'}`;
+  $("rail").hidden = false;
+  $("rail").innerHTML = `<div class="me"><a href="#/u/${esc(mine.username)}">${ring(mine.username, "sm", mine.avatar)}</a><b>${esc(mine.username)}</b></div>
+    <p class="muted-s"><b>Suggested for you</b></p>${others.slice(0, 5).map(userRow).join("")}
+    <p class="muted-s">Zapp is a learning project.</p>`;
+}
+
+async function explore(v) {
+  const ps = rows(await getDocs(query(collection(db, POSTS), orderBy("createdAt", "desc"), limit(30)))).sort(byNew);
+  v.innerHTML = ps.length ? grid(ps) : '<p class="empty glass">Nothing to explore yet. Be the first to post.</p>';
+}
+
+async function profile(v, name) {
+  const s = await getDocs(query(collection(db, USERS), where("usernameLower", "==", name.toLowerCase()), limit(1)));
+  if (s.empty) { v.innerHTML = "<p class=\"empty glass\">Sorry, this page isn't available.</p>"; return; }
+  const u = { ...s.docs[0].data(), uid: s.docs[0].id };
+  const ps = rows(await getDocs(query(collection(db, POSTS), where("uid", "==", u.uid)))).sort(byNew);
+  const self = u.uid === me.uid, fing = mine.following.includes(u.uid);
+  v.innerHTML = `<header class="phead glass">${ring(u.username, "lg", u.avatar)}<div>
+    <div class="prow"><h2>${esc(u.username)}</h2>${self ? '<button class="btn sm gray" id="edit-btn">Edit profile</button>'
+      : `<button class="btn sm ${fing ? "gray" : ""}" data-follow="${u.uid}" data-on="${fing ? 1 : 0}">${fing ? "Following" : "Follow"}</button>
+         <a class="btn sm gray" href="#/messages/${chatId(me.uid, u.uid)}/${esc(u.username)}">Message</a>`}</div>
+    <div class="stats"><span><b>${ps.length}</b> posts</span><span><b>${(u.followers || []).length}</b> followers</span><span><b>${(u.following || []).length}</b> following</span></div>
+    <p><b>${esc(u.name)}</b></p><p>${esc(u.bio)}</p></div></header>${ps.length ? grid(ps) : '<p class="empty glass">No posts yet.</p>'}`;
+  if (self) $("edit-btn").onclick = () => { $("e-name").value = mine.name || ""; $("e-bio").value = mine.bio || ""; $("edit").showModal(); };
+}
+
+function postHTML(p) {
+  const likes = p.likes || [], u = p.username || "user", liked = likes.includes(me.uid);
+  return `<article class="post glass" data-id="${p.id}" data-uid="${p.uid}">
+    <header><a href="#/u/${esc(u)}">${ring(u, "sm", p.pic)}</a><a href="#/u/${esc(u)}"><b>${esc(u)}</b></a><span class="muted-s">&bull; ${ago(p.createdAt)}</span></header>
+    <img class="pic" src="${esc(okSrc(p.imageUrl))}" alt="" loading="lazy">
+    <div class="actions"><button data-like class="${liked ? "liked" : ""}" aria-label="Like"><i>${liked ? "❤️" : "🤍"}</i></button><button aria-label="Comment"><i>💬</i></button><button aria-label="Share"><i>✈️</i></button><span class="grow"></span><button aria-label="Save"><i>🔖</i></button></div>
+    <p><b class="lc" data-n="${likes.length}">${likes.length} ${likes.length === 1 ? "like" : "likes"}</b></p>
+    ${p.caption ? `<p><b>${esc(u)}</b> ${esc(p.caption)}</p>` : ""}
+    ${(p.comments || []).map((c) => `<p><b>${esc(c.u)}</b> ${esc(c.t)}</p>`).join("")}
+    <form class="cmt"><input placeholder="Add a comment..." maxlength="300"><button>Post</button></form>
+  </article>`;
+}
+
+/* ---------- messages ---------- */
+function messages(v, id, name) {
+  v.innerHTML = `<div class="dm ${id ? "open" : ""}">
+    <div class="dm-list glass"><div class="dm-h"><b>${esc(mine.username)}</b><button id="new-dm" aria-label="New message">✏️</button></div><div id="chats"></div></div>
+    <div class="dm-thread glass" id="thread">${id ? "" : '<p class="empty">💬<br><b>Your messages</b><br>Send a message to start a chat.</p>'}</div></div>`;
+  $("new-dm").onclick = () => openPanel("dm");
+  offs.push(onSnapshot(query(collection(db, CHATS), where("members", "array-contains", me.uid)), (s) => {
+    const cs = rows(s).filter((c) => c.last).sort((a, b) => (b.lastAt?.seconds ?? 9e9) - (a.lastAt?.seconds ?? 9e9));
+    $("chats").innerHTML = cs.length ? cs.map((c) => {
+      const n = c.names?.[c.members.find((x) => x !== me.uid)] || "user";
+      return `<a class="urow ${c.id === id ? "on" : ""}" href="#/messages/${c.id}/${esc(n)}">${ring(n, "sm")}<div><b>${esc(n)}</b><div class="muted-s">${esc(c.last.slice(0, 30))} &bull; ${ago(c.lastAt)}</div></div></a>`;
+    }).join("") : '<p class="empty">No messages yet.</p>';
+  }, () => {}));
+  if (id) thread(id, name);
+}
+
+function thread(id, name) {
+  const other = id.split("_").find((x) => x !== me.uid);
+  $("thread").innerHTML = `<div class="dm-h"><a href="#/messages">←</a><a href="#/u/${esc(name)}"><b>${esc(name)}</b></a><span></span></div>
+    <div class="msgs" id="msgs"></div><form id="send"><input placeholder="Message..." autocomplete="off"><button class="btn sm">Send</button></form>`;
+  offs.push(onSnapshot(query(collection(db, CHATS, id, "msgs"), orderBy("createdAt")), (s) => {
+    const m = $("msgs"); if (!m) return;
+    m.innerHTML = s.docs.map((d) => `<div class="b ${d.data().from === me.uid ? "me" : ""}">${esc(d.data().text)}</div>`).join("");
+    m.scrollTop = m.scrollHeight;
+  }, () => {}));
+  $("send").onsubmit = async (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector("input"), text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    await setDoc(doc(db, CHATS, id), { members: [me.uid, other], names: { [me.uid]: mine.username, [other]: name }, last: text, lastAt: serverTimestamp() }, { merge: true });
+    await addDoc(collection(db, CHATS, id, "msgs"), { from: me.uid, text, createdAt: serverTimestamp() });
+  };
+}
+
+/* ---------- stories ---------- */
+let stT;
+const closeSV = () => { clearTimeout(stT); $("sv").hidden = true; $("sv").innerHTML = ""; };
+addEventListener("keydown", (e) => e.key === "Escape" && closeSV());
+function viewStories(list) {
+  let i = 0;
+  const show = () => {
+    clearTimeout(stT);
+    if (i >= list.length) return closeSV();
+    const s = list[i];
+    $("sv").hidden = false;
+    $("sv").innerHTML = `<div class="bars">${list.map((_, k) => `<i class="${k < i ? "done" : k === i ? "run" : ""}"></i>`).join("")}</div>
+      <div class="svh">${av(s.username, s.pic)}<b>${esc(s.username)}</b><span>${ago(s.createdAt)}</span><button data-x aria-label="Close">✕</button></div>
+      <img src="${esc(okSrc(s.imageUrl))}" alt="">`;
+    stT = setTimeout(() => { i++; show(); }, 5000);
+  };
+  $("sv").onclick = (e) => {
+    if (e.target.closest("[data-x]")) return closeSV();
+    i = Math.max(0, i + (e.clientX > innerWidth / 2 ? 1 : -1)); show();
+  };
+  show();
+}
+
+/* ---------- actions ---------- */
+const notify = (to, type, postId = "") => to && to !== me.uid && addDoc(collection(db, NOTIFS), {
+  to, from: me.uid, fromName: mine.username, pic: mine.avatar || "", type, postId, createdAt: serverTimestamp(),
+}).catch(() => {});
+
+async function follow(uid, on) {
+  const op = on ? arrayRemove : arrayUnion, b = writeBatch(db);
+  b.update(doc(db, USERS, me.uid), { following: op(uid) });
+  b.update(doc(db, USERS, uid), { followers: op(me.uid) });
+  await b.commit();
+  mine.following = on ? mine.following.filter((x) => x !== uid) : [...mine.following, uid];
+  if (!on) notify(uid, "follow");
+}
+
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest("#more,#b-more")) $("more").hidden = true;
+  const f = e.target.closest("[data-follow]");
+  if (f) {
+    f.disabled = true;
+    try { await follow(f.dataset.follow, f.dataset.on === "1"); } catch (x) { alert(x.message); }
+    return route();
+  }
+  if (e.target.closest("[data-addstory]")) return openCreate("story");
+  const st = e.target.closest("[data-story]");
+  if (st) {
+    const list = stories[st.dataset.story];
+    if (list) viewStories(list); else if (st.dataset.story === me.uid) openCreate("story");
+    return;
+  }
+  const l = e.target.closest("[data-like]");
+  if (l) {
+    const on = l.classList.toggle("liked"), post = l.closest(".post"), c = post.querySelector(".lc");
+    l.querySelector("i").textContent = on ? "❤️" : "🤍";
+    const n = +c.dataset.n + (on ? 1 : -1);
+    c.dataset.n = n; c.textContent = n + (n === 1 ? " like" : " likes");
+    updateDoc(doc(db, POSTS, post.dataset.id), { likes: on ? arrayUnion(me.uid) : arrayRemove(me.uid) });
+    if (on) notify(post.dataset.uid, "like", post.dataset.id);
+  }
+});
+document.addEventListener("submit", (e) => {
+  if (!e.target.classList.contains("cmt")) return;
+  e.preventDefault();
+  const input = e.target.querySelector("input"), t = input.value.trim(), post = e.target.closest(".post");
+  if (!t) return;
+  updateDoc(doc(db, POSTS, post.dataset.id), { comments: arrayUnion({ u: mine.username, t }) });
+  notify(post.dataset.uid, "comment", post.dataset.id);
+  e.target.insertAdjacentHTML("beforebegin", `<p><b>${esc(mine.username)}</b> ${esc(t)}</p>`);
+  input.value = "";
+});
+
+$("b-more").onclick = () => ($("more").hidden = !$("more").hidden);
+$$("[data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+
+function openCreate(t) { $("ctype").value = t; $("caption").hidden = t === "story"; $("new").showModal(); }
+$("ctype").onchange = (e) => ($("caption").hidden = e.target.value === "story");
+$("b-create").onclick = () => openCreate("post");
+$("new-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = $("file").files[0], url = f ? await shrink(f, 900) : $("img-url").value.trim();
+  if (!url) return alert("Choose a photo or paste an image URL.");
+  const type = $("ctype").value;
+  const base = { uid: me.uid, username: mine.username, pic: mine.avatar || "", imageUrl: url, createdAt: serverTimestamp() };
+  await addDoc(collection(db, type === "story" ? STORIES : POSTS),
+    type === "story" ? base : { ...base, caption: $("caption").value.trim(), likes: [], comments: [] });
+  e.target.reset(); $("new").close(); route();
+};
+
+$("edit-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = $("e-file").files[0], data = { name: $("e-name").value.trim(), bio: $("e-bio").value.trim() };
+  if (f) data.avatar = await shrink(f, 240);
+  await updateDoc(doc(db, USERS, me.uid), data);
+  Object.assign(mine, data);
+  $("me-av").innerHTML = av(mine.username, mine.avatar);
+  e.target.reset(); $("edit").close(); route();
+};
+
+/* ---------- search / new message / notifications panel ---------- */
+let timer;
+function closePanel() { $("panel").hidden = true; }
+function openPanel(kind) {
+  if (!$("panel").hidden && $("panel").dataset.k === kind) return closePanel();
+  $("panel").hidden = false; $("panel").dataset.k = kind;
+  $("panel-title").textContent = { search: "Search", dm: "New message", notif: "Notifications" }[kind];
+  $("panel-q").hidden = kind === "notif"; $("panel-q").value = "";
+  $("panel-body").innerHTML = "";
+  if (kind === "notif") loadNotifs(); else $("panel-q").focus();
+}
+$("b-search").onclick = () => openPanel("search");
+$("b-notif").onclick = () => openPanel("notif");
+
+async function loadNotifs() {
+  $("panel-body").innerHTML = '<p class="empty">Loading...</p>';
+  const ns = rows(await getDocs(query(collection(db, NOTIFS), where("to", "==", me.uid), limit(40)))).sort(byNew);
+  const T = { like: "liked your post.", comment: "commented on your post.", follow: "started following you." };
+  $("panel-body").innerHTML = ns.length ? ns.map((n) => `<a class="urow" href="#/u/${esc(n.fromName)}">${ring(n.fromName, "sm", n.pic)}<div><b>${esc(n.fromName)}</b> ${T[n.type] || ""} <span class="muted-s">${ago(n.createdAt)}</span></div></a>`).join("")
+    : '<p class="empty">Likes, comments and new followers will show up here.</p>';
+}
+
+$("panel-q").oninput = (e) => {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const q = e.target.value.trim().toLowerCase(), dm = $("panel").dataset.k === "dm";
+    if (!q) return ($("panel-body").innerHTML = "");
+    const s = await getDocs(query(collection(db, USERS), where("usernameLower", ">=", q), where("usernameLower", "<=", q + "\uf8ff"), limit(10)));
+    const list = s.docs.filter((d) => !dm || d.id !== me.uid);
+    $("panel-body").innerHTML = list.length ? list.map((d) => {
+      const u = d.data(), href = dm ? `#/messages/${chatId(me.uid, d.id)}/${esc(u.username)}` : `#/u/${esc(u.username)}`;
+      return `<a class="urow" href="${href}">${ring(u.username, "sm", u.avatar)}<div><b>${esc(u.username)}</b><div class="muted-s">${esc(u.name || "")}</div></div></a>`;
+    }).join("") : '<p class="empty">No results found.</p>';
+  }, 250);
+};
+</script>
+</body>
+</html>
