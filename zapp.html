@@ -749,11 +749,11 @@ async function loadUsers(uids) {
 let chatFilter = "", inboxTab = "primary", cachedChats = [];
 const isRequestThread = (c) => {
   if (c.group) return false;
+  if (!c.lastBy || c.lastBy === mine.username) return false;
   const otherId = c.members?.find((x) => x !== me.uid);
   if (!otherId) return false;
   if ((mine.following || []).includes(otherId) || (mine.followers || []).includes(otherId)) return false;
   if ((mine.acceptedReqs || []).includes(c.id)) return false;
-  if (c.lastBy === mine.username) return false;
   return true;
 };
 
@@ -774,7 +774,6 @@ function messages(v, id, name, enter) {
     <div class="dm-thread glass" id="thread">${id ? "" : '<p class="empty">💬<br><b>Your messages</b><br>Pick a chat or start a new one.</p>'}</div>
     <aside class="drawer glass" id="drawer" hidden></aside></div>`;
   $("new-dm").onclick = openCompose;
-  const drafts = getDrafts();
 
   const renderChats = () => {
     const q = chatFilter.trim().toLowerCase();
@@ -1335,6 +1334,11 @@ function thread(id, name) {
       editingId = null; inp.value = ""; setDraft(id, ""); drawCtxBar();
       await updateDoc(doc(db, CHATS, id, "msgs", targetId), { text, edited: true }).catch((e) => alert(e.message));
       return;
+    }
+    if (!grp && !(mine.acceptedReqs || []).includes(id)) {
+      mine.acceptedReqs = [...(mine.acceptedReqs || []), id];
+      updateDoc(doc(db, USERS, me.uid), { acceptedReqs: arrayUnion(id) }).catch(() => {});
+      syncRequestBar();
     }
     const qObj = replyTo ? { id: replyTo.id, name: replyTo.name, text: replyTo.text || "📷 Photo" } : null;
     inp.value = ""; setDraft(id, ""); draftImg = ""; replyTo = null; tray.hidden = true; drawPrev(); drawCtxBar(); lastTyp = 0;
