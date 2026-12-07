@@ -34,17 +34,19 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue)}
 .blue{color:var(--blue)}
 .link-btn{font-weight:600;font-size:.85rem}
 .error{color:#e0245e;font-size:.85rem;min-height:1em}
-.grow{flex:1}
+.grow{flex:1;min-width:0}
 .empty{text-align:center;color:var(--mute);padding:40px 16px;font-size:.9rem}
 
 /* liquid glass buttons */
 .btn{position:relative;overflow:hidden;color:var(--fg);border-radius:14px;padding:9px 16px;font-weight:600;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.1)),rgba(0,149,246,.28);border:1px solid var(--edge);backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 rgba(255,255,255,.15),0 4px 14px rgba(0,0,0,.12);transition:transform .3s var(--spring),box-shadow .3s,background .3s}
 .btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.18)),rgba(0,149,246,.4);box-shadow:inset 0 1px 0 var(--rim),0 0 24px rgba(0,149,246,.55),0 6px 18px rgba(0,0,0,.16)}
 .btn:active{transform:scale(.94)}
-.btn:disabled{opacity:.6}
+.btn:disabled{opacity:.5;pointer-events:none}
 .btn.sm{padding:7px 16px}
 .btn.gray{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.06)),var(--glass)}
 .btn.gray:hover{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14)),var(--glass);box-shadow:inset 0 1px 0 var(--rim),0 0 22px rgba(255,255,255,.5)}
+.btn.danger{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.08)),rgba(237,73,86,.4)}
+.btn.danger:hover{box-shadow:inset 0 1px 0 var(--rim),0 0 22px rgba(237,73,86,.6)}
 
 /* auth */
 #auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
@@ -52,8 +54,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue)}
 .auth-card.small{padding:20px}
 .auth-card form{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .auth-card input{font-size:.8rem}
-.or{display:flex;align-items:center;gap:16px;margin:18px 0;color:var(--mute);font-size:.8rem;font-weight:600}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 
 /* dock */
 .glass.dock{position:fixed;left:0;right:0;bottom:16px;margin:0 auto;width:max-content;max-width:calc(100vw - 16px);display:flex;align-items:center;gap:4px;padding:8px 10px;border-radius:22px;backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 0 var(--rim),0 14px 44px rgba(0,0,0,.2);z-index:var(--z-chrome)}
@@ -70,7 +70,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue)}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #me-av .av{width:28px;height:28px;font-size:.75rem;border:0}
 
-/* flyouts (notifications + more) */
+/* flyouts */
 .glass.fly{position:fixed;bottom:84px;width:360px;max-width:calc(100vw - 24px);max-height:48vh;overflow-y:auto;padding:12px;z-index:calc(var(--z-chrome) + 1);animation:flyin .22s cubic-bezier(.2,.8,.2,1) both}
 @keyframes flyin{from{opacity:0;transform:translateY(12px)}}
 .fly h3{margin:4px 6px 10px;font-size:1rem}
@@ -90,7 +90,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue)}
 /* avatars + stories */
 .av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#e8e8f0,#cfd0e0);color:#333;border:2px solid var(--bg);display:grid;place-items:center;font-weight:600;text-transform:uppercase;object-fit:cover}
 img.av{display:block}
-.ring{display:inline-flex;padding:3px;border-radius:50%;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);transition:transform .4s var(--spring)}
+.ring{display:inline-flex;padding:3px;border-radius:50%;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);transition:transform .4s var(--spring),box-shadow .2s}
 .ring.plain{background:var(--line)}
 .ring.sm .av{width:32px;height:32px;font-size:.8rem}
 .ring.lg .av{width:120px;height:120px;font-size:2.8rem}
@@ -122,21 +122,107 @@ img.av{display:block}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:14px;transition:transform .35s var(--spring)}
 .grid img:hover{transform:scale(1.03)}
 
-/* messages */
-.dm{display:grid;grid-template-columns:340px 1fr;gap:12px;height:100%}
-.dm>.glass{display:flex;flex-direction:column;overflow:hidden}
+/* ===== messages ===== */
+.dm{display:grid;grid-template-columns:260px 1fr;gap:12px;height:100%;position:relative}
+.dm.open:not(.info-off){grid-template-columns:260px 1fr 280px}
+#view>.dm{animation:none}
+#view>.dm.unlock{animation:unlock .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes unlock{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.dm>.glass{display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .dm-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.dm-h:has(> a){display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:10px}
-.dm-h:has(> a) a:first-child{justify-self:start;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-size:1.2rem;background:var(--glass);border:1px solid var(--edge);transition:background .2s}
-.dm-h:has(> a) a:first-child:hover{background:var(--hi)}
-.dm-h:has(> a) a:nth-child(2){justify-self:center;text-align:center;font-size:1rem}
-.dm-h:has(> a) span{justify-self:end}
-#chats,.msgs{flex:1;overflow-y:auto;padding:8px 14px}
-.msgs{display:flex;flex-direction:column;gap:6px}
-.b{max-width:70%;padding:9px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);align-self:flex-start;animation:rise .3s var(--spring)}
-.b.me{align-self:flex-end;background:linear-gradient(135deg,#7a5cff,#0095f6);color:#fff;border:0}
-#send{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
-#send input{flex:1;border-radius:22px;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim),0 4px 14px rgba(0,0,0,.1);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%)}
+#chats{flex:1;overflow-y:auto;padding:8px 10px}
+
+.dm-thread{position:relative;overflow:hidden;border-radius:26px}
+.wall{display:none;position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:center/cover no-repeat;z-index:0}
+.wall::after{content:"";position:absolute;inset:0;background:rgba(8,8,16,.38)}
+.has-wall .wall{display:block}
+.has-wall{--fg:#f5f5f7;--mute:#d4d4e0;--line:rgba(255,255,255,.16);color:#f5f5f7;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.th-body{position:relative;z-index:1;display:flex;flex:1;min-height:0}
+.th-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.th-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.th-t{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.th-u{display:flex;align-items:center;gap:10px}
+.back{display:none;place-items:center;width:36px;height:36px;border-radius:50%;font-size:1.2rem;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim)}
+.icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim);backdrop-filter:blur(12px);transition:transform .3s var(--spring),background .2s}
+.icon-btn:hover{background:var(--hi);transform:scale(1.08)}
+.lounge-btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;white-space:nowrap}
+.lounge-btn .ic{width:16px;height:16px}
+
+.mem{width:200px;flex:none;display:flex;flex-direction:column;background:var(--glass);backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);box-shadow:inset -1px 0 0 var(--edge)}
+.mem-h{padding:12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line);font-size:.85rem}
+.mem-h input{width:100%;font-size:.8rem;padding:8px 10px}
+#mlist{flex:1;overflow-y:auto;padding:6px}
+#mlist .urow{padding:6px 8px;font-size:.82rem}
+.badge{font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.28);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim);backdrop-filter:blur(8px)}
+
+.lpill{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:6px 8px 6px 14px;border-radius:999px;font-size:.82rem;cursor:pointer}
+.lpill .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;gap:8px;align-items:flex-end;max-width:80%}
+.mrow.me{align-self:flex-end;flex-direction:row-reverse}
+.mcol{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mrow.me .mcol{align-items:flex-end}
+.mname{font-size:.7rem;color:var(--mute);font-weight:600;padding-left:6px}
+.b{padding:9px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 var(--rim);word-break:break-word;display:flex;flex-direction:column;gap:6px}
+.b.me{background:var(--acc,linear-gradient(135deg,#7a5cff,#0095f6));color:#fff;border:0}
+.mimg{max-width:240px;width:100%;border-radius:14px;cursor:zoom-in;display:block}
+.seen{align-self:flex-end;font-size:.7rem;color:var(--mute);padding-right:8px}
+.typing{min-height:20px;padding:0 18px;font-size:.78rem;color:var(--mute);font-style:italic}
+#send{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+#send>input{flex:1;min-width:0;border-radius:22px;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim),0 4px 14px rgba(0,0,0,.1);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%)}
+.attach{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim),0 4px 14px rgba(0,0,0,.1);backdrop-filter:blur(14px);transition:transform .3s var(--spring)}
+.attach:hover{transform:scale(1.1)}
+
+.dm>.drawer{overflow-y:auto;padding:16px;gap:16px;display:flex;flex-direction:column}
+.dm.info-off>.drawer{display:none}
+.d-sec{display:flex;flex-direction:column;gap:10px}
+.d-h{font-size:.74rem;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.d-id{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.d-id .ring.lg .av{width:84px;height:84px;font-size:2rem}
+.d-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.d-row input{flex:1;min-width:0;font-size:.8rem;padding:8px 10px}
+.sw{gap:10px}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);transition:transform .3s var(--spring)}
+.sw button:hover{transform:scale(1.15)}
+.sw button.on{outline:2px solid var(--fg);outline-offset:2px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mgrid p{grid-column:1/-1;margin:0}
+.mgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in}
+
+/* compose */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips:empty{display:none}
+.chip{padding:5px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim);font-size:.8rem}
+#cres{max-height:calc(62vh - 230px);overflow-y:auto}
+.pick{cursor:pointer}
+.pick:hover{background:var(--hi)}
+
+/* lounge */
+.l-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--rim)}
+.tabs button{flex:1;padding:8px;border-radius:999px;font-weight:600;font-size:.85rem;transition:background .25s}
+.tabs button.on{background:var(--hi);box-shadow:inset 0 1px 0 var(--rim),0 2px 8px rgba(0,0,0,.12)}
+.pbox section{display:flex;flex-direction:column;gap:10px}
+.lpl{display:flex;flex-direction:column;gap:6px;min-height:60px}
+.lp{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:14px}
+.lp.speak .ring,.tile.speak .ring{box-shadow:0 0 0 3px rgba(61,220,132,.9),0 0 18px 4px rgba(61,220,132,.65)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.vgrid:empty{display:none}
+.tile{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:rgba(0,0,0,.28);display:grid;place-items:center;border:1px solid var(--edge);transition:box-shadow .2s}
+.tile video{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.cam video{display:block}
+.tile.cam .tav{display:none}
+.tile .tav .ring.lg .av{width:64px;height:64px;font-size:1.6rem}
+.tile .tn{position:absolute;left:8px;bottom:6px;font-size:.72rem;font-weight:600;color:#fff;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.4);backdrop-filter:blur(6px)}
+.tile.speak{box-shadow:0 0 0 3px rgba(61,220,132,.9),0 0 18px 4px rgba(61,220,132,.55)}
+.ytbox{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.ytbox iframe{width:100%;height:100%;display:block}
+.prog{height:8px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);overflow:hidden;cursor:pointer}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a5cff,#0095f6)}
+.qi{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;cursor:pointer;font-size:.85rem}
+.qi:hover,.qi.on{background:var(--hi)}
 
 /* story viewer */
 #sv{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(0,0,0,.88);backdrop-filter:blur(20px);display:grid;place-items:center;animation:rise .35s var(--spring)}
@@ -157,23 +243,31 @@ dialog.glass{position:fixed;inset:0;margin:auto;height:fit-content}
 dialog[open]{animation:dlgin .18s ease-out}
 @keyframes dlgin{from{opacity:0;transform:scale(.95)}}
 dialog::backdrop{background:rgba(5,5,12,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#new,#search{width:min(540px,42vw);max-height:62vh;overflow-y:auto}
+#new,#search,#compose{width:min(540px,42vw);max-height:62vh;overflow-y:auto}
+#lounge{width:min(460px,38vw);max-height:80vh;overflow-y:auto}
 #edit{max-height:90vh;overflow-y:auto}
 dialog form,.pbox{display:flex;flex-direction:column;gap:10px;padding:20px}
 dialog h2{margin:0;font-size:1rem;text-align:center}
+.l-h h2{text-align:left}
 .pbox input{width:100%}
 #panel-body{max-height:calc(62vh - 140px);overflow-y:auto}
 
 /* responsive */
-@media(max-width:900px){.glass.rail{display:none}#new,#search{width:min(540px,92vw)}}
+@media(max-width:1000px){
+  .dm>.drawer{position:absolute;right:0;top:0;bottom:0;width:280px;z-index:4;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18)),var(--glass)}
+  .dm.open:not(.info-off){grid-template-columns:260px 1fr}
+}
+@media(max-width:900px){.glass.rail{display:none}.mem{display:none}#new,#search,#compose,#lounge{width:min(540px,92vw)}}
 @media(max-width:767px){
   .center{width:94vw;padding-top:10px}
-  .dm{grid-template-columns:1fr}
+  .dm,.dm.open:not(.info-off){grid-template-columns:1fr}
   .dm.open .dm-list,.dm:not(.open) .dm-thread{display:none}
+  .back{display:grid}
   .phead{gap:20px}
   .ring.lg .av{width:80px;height:80px}
   .dock .wm{display:none}
   .dock [data-tip]{width:38px;height:38px}
+  .mrow{max-width:92%}
 }
 @media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
 </style>
@@ -222,6 +316,36 @@ dialog h2{margin:0;font-size:1rem;text-align:center}
     </div>
   </dialog>
 
+  <dialog id="compose" class="glass">
+    <div class="pbox">
+      <h2>New message</h2>
+      <div class="chips" id="csel"></div>
+      <input id="cname" placeholder="Group name (optional)" maxlength="40" hidden>
+      <input id="cq" placeholder="Search people..." autocomplete="off">
+      <div id="cres"></div>
+      <button class="btn" id="cgo" disabled>Chat</button>
+    </div>
+  </dialog>
+
+  <dialog id="lounge" class="glass">
+    <div class="pbox">
+      <div class="l-h"><h2>Lounge</h2><span class="muted-s" id="l-sub"></span></div>
+      <div class="tabs" id="l-tabs"><button data-t="voice" class="on">Voice</button><button data-t="video">Video</button><button data-t="music">Music</button></div>
+      <section id="l-voice"></section>
+      <section id="l-video" hidden><div id="vgrid" class="vgrid"></div><div id="v-ctl"></div></section>
+      <section id="l-music" hidden>
+        <div class="ytbox" id="yt-box" hidden><div id="yt"></div></div>
+        <div id="m-info"></div>
+        <div class="prog" id="m-prog"><i id="m-bar"></i></div>
+        <div class="muted-s" id="m-time"></div>
+        <div id="m-ctl"></div>
+        <form id="m-form" class="d-row" style="padding:0"><input id="m-url" type="url" placeholder="Paste a YouTube or audio link..." required><button class="btn sm">Add</button></form>
+        <div id="m-q"></div>
+      </section>
+    </div>
+  </dialog>
+  <div id="laudio" hidden></div>
+
   <div class="center">
     <section id="view"></section>
     <aside class="rail glass" id="rail" hidden></aside>
@@ -262,7 +386,7 @@ dialog h2{margin:0;font-size:1rem;text-align:center}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, setDoc, getDoc, getDocs, onSnapshot, query, where, orderBy, limit,
+import { getFirestore, collection, addDoc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, query, where, orderBy, limit,
   doc, updateDoc, writeBatch, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -368,7 +492,7 @@ async function boot(user) {
 }
 
 /* ---------- routing ---------- */
-let offs = [], stories = {};
+let offs = [], stories = {}, prevPage = "";
 addEventListener("hashchange", () => me && route());
 $$("[data-nav=home]").forEach((a) => (a.onclick = () => { if (!location.hash || location.hash === "#/") route(); }));
 
@@ -376,6 +500,8 @@ async function route() {
   offs.forEach((f) => f()); offs = [];
   closePop();
   const [, page, a1, a2] = location.hash.split("/");
+  const enter = page === "messages" && prevPage !== "messages";
+  prevPage = page || "";
   const key = page === "u" ? (decodeURIComponent(a1 || "") === mine.username ? "profile" : "") : page || "home";
   routeKey = key; syncDock();
   const v = $("view");
@@ -385,7 +511,7 @@ async function route() {
   try {
     if (page === "explore") await explore(v);
     else if (page === "u") await profile(v, decodeURIComponent(a1 || ""));
-    else if (page === "messages") messages(v, a1, decodeURIComponent(a2 || ""));
+    else if (page === "messages") messages(v, a1, decodeURIComponent(a2 || ""), enter);
     else await home(v);
   } catch (e) { v.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
 }
@@ -452,56 +578,587 @@ function postHTML(p) {
   </article>`;
 }
 
-/* ---------- messages ---------- */
-function messages(v, id, name) {
-  v.innerHTML = `<div class="dm ${id ? "open" : ""}">
+/* ================= MESSAGES ================= */
+const ucache = {};                       // uid -> user doc
+const isGroup = (id) => id.startsWith("g-");
+const ms = (t) => (t?.toMillis ? t.toMillis() : Date.now());
+const ACC = {
+  zapp: "linear-gradient(135deg,#7a5cff,#0095f6)", pink: "linear-gradient(135deg,#ff5fa2,#d62976)",
+  sunset: "linear-gradient(135deg,#fa7e1e,#d62976)", mint: "linear-gradient(135deg,#34d399,#0ea5a4)",
+  graphite: "linear-gradient(135deg,#6b7280,#374151)",
+};
+const HEAD = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>';
+
+async function loadUsers(uids) {
+  const miss = uids.filter((u) => !ucache[u]);
+  await Promise.all(miss.map((u) => getDoc(doc(db, USERS, u))
+    .then((s) => { ucache[u] = s.exists() ? { ...s.data(), uid: u } : { uid: u, username: "user" }; })
+    .catch(() => { ucache[u] = { uid: u, username: "user" }; })));
+}
+
+function messages(v, id, name, enter) {
+  v.innerHTML = `<div class="dm ${id ? "open" : ""} ${enter ? "unlock" : ""}" id="dm">
     <div class="dm-list glass"><div class="dm-h"><b>${esc(mine.username)}</b><button id="new-dm" aria-label="New message">✏️</button></div><div id="chats"></div></div>
-    <div class="dm-thread glass" id="thread">${id ? "" : '<p class="empty">💬<br><b>Your messages</b><br>Send a message to start a chat.</p>'}</div></div>`;
-  $("new-dm").onclick = () => openPanel("dm");
+    <div class="dm-thread glass" id="thread">${id ? "" : '<p class="empty">💬<br><b>Your messages</b><br>Send a message to start a chat.</p>'}</div>
+    <aside class="drawer glass" id="drawer" hidden></aside></div>`;
+  $("new-dm").onclick = openCompose;
   offs.push(onSnapshot(query(collection(db, CHATS), where("members", "array-contains", me.uid)), (s) => {
     const cs = rows(s).filter((c) => c.last).sort((a, b) => (b.lastAt?.seconds ?? 9e9) - (a.lastAt?.seconds ?? 9e9));
     $("chats").innerHTML = cs.length ? cs.map((c) => {
-      const n = c.names?.[c.members.find((x) => x !== me.uid)] || "user";
-      return `<a class="urow ${c.id === id ? "on" : ""}" href="#/messages/${c.id}/${esc(n)}">${ring(n, "sm")}<div><b>${esc(n)}</b><div class="muted-s">${esc(c.last.slice(0, 30))} &bull; ${ago(c.lastAt)}</div></div></a>`;
+      const n = c.group ? c.title : (c.names?.[c.members.find((x) => x !== me.uid)] || "user");
+      const pv = (c.group && c.lastBy ? c.lastBy + ": " : "") + c.last;
+      return `<a class="urow ${c.id === id ? "on" : ""}" href="#/messages/${c.id}/${encodeURIComponent(n)}">${ring(n, "sm")}<div class="grow"><b>${esc(n)}</b><div class="muted-s">${esc(pv.slice(0, 28))} &bull; ${ago(c.lastAt)}</div></div></a>`;
     }).join("") : '<p class="empty">No messages yet.</p>';
   }, () => {}));
   if (id) thread(id, name);
 }
 
 function thread(id, name) {
-  const other = id.split("_").find((x) => x !== me.uid);
-  $("thread").innerHTML = `<div class="dm-h"><a href="#/messages">←</a><a href="#/u/${esc(name)}"><b>${esc(name)}</b></a><span></span></div>
-    <div class="msgs" id="msgs"></div><form id="send"><input placeholder="Message..." autocomplete="off"><button class="btn sm">Send</button></form>`;
+  const grp = isGroup(id), other = grp ? "" : id.split("_").find((x) => x !== me.uid);
+  const ref = doc(db, CHATS, id);
+  let chat = { members: grp ? [me.uid] : [me.uid, other], names: {}, group: grp, loaded: false };
+  let list = [], theme = {}, mySeen = 0, mq = "", tTimer, lastTyp = 0, psig = "";
+  const T = $("thread"), dm = $("dm"), dr = $("drawer");
+  const base = () => (grp ? { members: chat.members } : { members: [me.uid, other], names: { [me.uid]: mine.username, [other]: name } });
+  const touch = (x) => setDoc(ref, { ...base(), ...x }, { merge: true }).catch(() => {});
+
+  T.innerHTML = `<div class="wall" id="wall"></div><div class="th-body">
+    <aside class="mem" id="mem" hidden><div class="mem-h"><b id="mem-t">Members</b><input id="mem-q" placeholder="Search members..." autocomplete="off"></div><div id="mlist"></div></aside>
+    <div class="th-main">
+      <div class="th-h"><a class="back" href="#/messages">←</a><div class="th-t" id="th-t"></div>
+        <button class="btn sm gray lounge-btn" id="lounge-btn">${HEAD} Lounge</button>
+        <button class="icon-btn" id="info-btn" aria-label="Chat details">ⓘ</button></div>
+      <div class="lpill glass" id="lpill" hidden></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="typing" id="typing"></div>
+      <form id="send"><label class="attach" title="Send a photo">📎<input type="file" id="m-file" accept="image/*" hidden></label><input placeholder="Message..." autocomplete="off"><button class="btn sm">Send</button></form>
+    </div></div>`;
+  dr.hidden = false;
+  dr.innerHTML = `<div class="d-sec" id="d-prof"></div>
+    <div class="d-sec"><b class="d-h">Wallpaper &amp; theme</b>
+      <div class="d-row"><label class="btn sm gray" style="cursor:pointer">Upload photo<input type="file" id="w-file" accept="image/*" hidden></label><button class="btn sm gray" id="w-reset">Reset</button></div>
+      <div class="d-row"><input id="w-url" type="url" placeholder="...or image URL"><button class="btn sm gray" id="w-set">Set</button></div>
+      <div class="d-row sw" id="sw">${Object.keys(ACC).map((k) => `<button type="button" data-acc="${k}" aria-label="${k}" style="background:${ACC[k]}"></button>`).join("")}</div></div>
+    <div class="d-sec"><b class="d-h">Shared media</b><div class="mgrid" id="media"></div></div>`;
+  $("mem").hidden = !grp;
+  dm.classList.toggle("info-off", innerWidth <= 1180);
+
+  /* --- drawing --- */
+  function drawHead() {
+    const u = ucache[other];
+    $("th-t").innerHTML = grp
+      ? `${ring(chat.title || "g", "sm")}<div><b>${esc(chat.title || "Group")}</b><div class="muted-s">${chat.members.length} members</div></div>`
+      : `<a href="#/u/${esc(name)}" class="th-u">${ring(name, "sm", u?.avatar)}<b>${esc(name)}</b></a>`;
+  }
+  function drawMembers() {
+    if (!grp) return;
+    const q = mq.trim().toLowerCase(), adm = chat.admins || [];
+    const us = chat.members.map((u) => ucache[u] || { uid: u, username: chat.names?.[u] || "user" })
+      .filter((u) => !q || ((u.username || "") + " " + (u.name || "")).toLowerCase().includes(q));
+    $("mem-t").textContent = `Members · ${chat.members.length}`;
+    $("mlist").innerHTML = us.map((u) => `<a class="urow" href="#/u/${esc(u.username)}">${ring(u.username, "sm", u.avatar)}<div class="grow"><b>${esc(u.username)}</b></div>${adm.includes(u.uid) ? '<span class="badge">Admin</span>' : ""}</a>`).join("") || '<p class="empty">No members found.</p>';
+  }
+  function drawProf() {
+    if (grp) {
+      const adm = (chat.admins || []).includes(me.uid);
+      $("d-prof").innerHTML = `<div class="d-id">${ring(chat.title || "g", "lg")}<b>${esc(chat.title || "Group")}</b><span class="muted-s">${chat.members.length} members</span></div>
+        ${adm ? '<div class="d-row"><input id="g-name" maxlength="40" placeholder="Group name"><button class="btn sm gray" id="g-save">Save</button></div>' : ""}`;
+      if (adm) {
+        $("g-name").value = chat.title || "";
+        $("g-save").onclick = () => { const t = $("g-name").value.trim(); if (t) touch({ title: t }); };
+      }
+    } else {
+      const u = ucache[other];
+      $("d-prof").innerHTML = u ? `<div class="d-id">${ring(u.username, "lg", u.avatar)}<b>${esc(u.name || u.username)}</b><span class="muted-s">@${esc(u.username)}</span><a class="btn sm gray" href="#/u/${esc(u.username)}">View profile</a></div>` : "";
+    }
+  }
+  const prof = () => { const s = JSON.stringify([chat.title, chat.members, chat.admins, !!ucache[other]]); if (s !== psig) { psig = s; drawProf(); } };
+  function drawMsgs() {
+    const box = $("msgs"); if (!box) return;
+    const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    let lm = -1; list.forEach((m, i) => { if (m.from === me.uid) lm = i; });
+    const seenBy = lm < 0 ? [] : chat.members.filter((u) => u !== me.uid && (chat.seen?.[u] || 0) >= ms(list[lm].createdAt));
+    const nm = (u) => chat.names?.[u] || ucache[u]?.username || "user";
+    box.innerHTML = list.map((m, i) => {
+      const mi = m.from === me.uid, u = ucache[m.from], n = m.name || nm(m.from);
+      const body = `${m.img ? `<img class="mimg" data-img="${i}" src="${esc(okSrc(m.img))}" alt="">` : ""}${m.text ? `<span>${esc(m.text)}</span>` : ""}`;
+      const head = grp && !mi ? `<span class="mname">${esc(n)}</span>` : "";
+      const pic = grp && !mi ? `<a href="#/u/${esc(n)}">${ring(n, "sm", u?.avatar)}</a>` : "";
+      const seen = i === lm && seenBy.length
+        ? `<div class="seen">${grp ? "Seen by " + esc(seenBy.map(nm).slice(0, 3).join(", ")) + (seenBy.length > 3 ? " +" + (seenBy.length - 3) : "") : "Seen"}</div>` : "";
+      return `<div class="mrow ${mi ? "me" : ""}">${pic}<div class="mcol">${head}<div class="b ${mi ? "me" : ""}">${body}</div></div></div>${seen}`;
+    }).join("");
+    if (near || box.dataset.init !== "1") { box.scrollTop = box.scrollHeight; box.dataset.init = "1"; }
+  }
+  function drawMedia() {
+    const im = list.map((m, i) => ({ m, i })).filter((x) => x.m.img).reverse();
+    $("media").innerHTML = im.length ? im.map((x) => `<img src="${esc(okSrc(x.m.img))}" data-img="${x.i}" alt="" loading="lazy">`).join("") : '<p class="muted-s">Photos shared in this chat will show up here.</p>';
+  }
+  function drawTyping() {
+    clearTimeout(tTimer);
+    const t = $("typing"); if (!t) return;
+    const now = Date.now(), who = chat.members.filter((u) => u !== me.uid && now - (chat.typing?.[u] || 0) < 4500);
+    const nm = (u) => chat.names?.[u] || ucache[u]?.username || "someone";
+    t.textContent = !who.length ? "" : grp ? `${who.map(nm).slice(0, 2).join(", ")} ${who.length > 1 ? "are" : "is"} typing...` : "typing...";
+    if (who.length) tTimer = setTimeout(drawTyping, 1000);
+  }
+  function applyTheme() {
+    const w = okSrc(theme.wallpaper);
+    $("wall").style.backgroundImage = w ? `url("${w.replace(/"/g, "%22")}")` : "";
+    T.classList.toggle("has-wall", !!w);
+    T.style.setProperty("--acc", ACC[theme.accent] || ACC.zapp);
+    $$("#sw button").forEach((b) => b.classList.toggle("on", b.dataset.acc === (theme.accent || "zapp")));
+  }
+  const redraw = () => { drawHead(); drawMembers(); prof(); drawMsgs(); };
+  function markSeen() {
+    if (!chat.loaded || document.visibilityState !== "visible") return;
+    const li = [...list].reverse().find((m) => m.from !== me.uid);
+    if (li && ms(li.createdAt) > mySeen) { mySeen = Math.max(Date.now(), ms(li.createdAt)); touch({ seen: { [me.uid]: mySeen } }); }
+  }
+
+  /* --- data --- */
+  loadUsers(grp ? [] : [other]).then(redraw);
+  offs.push(onSnapshot(ref, (s) => {
+    chat = { ...chat, ...(s.exists() ? s.data() : {}), loaded: true };
+    L.title = chat.title || name;
+    mySeen = Math.max(mySeen, chat.seen?.[me.uid] || 0);
+    const miss = chat.members.filter((u) => !ucache[u]);
+    if (miss.length) loadUsers(miss).then(redraw);
+    redraw(); drawTyping(); markSeen();
+  }, () => {
+    chat.loaded = true;
+    if (grp) $("msgs").innerHTML = '<p class="empty">This chat isn\'t available.</p>';
+    drawHead(); prof();
+  }));
   offs.push(onSnapshot(query(collection(db, CHATS, id, "msgs"), orderBy("createdAt")), (s) => {
-    const m = $("msgs"); if (!m) return;
-    m.innerHTML = s.docs.map((d) => `<div class="b ${d.data().from === me.uid ? "me" : ""}">${esc(d.data().text)}</div>`).join("");
-    m.scrollTop = m.scrollHeight;
+    list = rows(s); drawMsgs(); drawMedia(); markSeen();
   }, () => {}));
-  $("send").onsubmit = async (e) => {
-    e.preventDefault();
-    const input = e.target.querySelector("input"), text = input.value.trim();
-    if (!text) return;
-    input.value = "";
-    await setDoc(doc(db, CHATS, id), { members: [me.uid, other], names: { [me.uid]: mine.username, [other]: name }, last: text, lastAt: serverTimestamp() }, { merge: true });
-    await addDoc(collection(db, CHATS, id, "msgs"), { from: me.uid, text, createdAt: serverTimestamp() });
+  offs.push(onSnapshot(doc(db, CHATS, id, "meta", "theme"), (s) => { theme = s.data() || {}; applyTheme(); }, () => {}));
+  offs.push(() => clearTimeout(tTimer));
+
+  /* --- theme controls --- */
+  const saveTheme = (x) => setDoc(doc(db, CHATS, id, "meta", "theme"), x, { merge: true }).catch((e) => alert(e.message));
+  $("w-file").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; e.target.value = ""; saveTheme({ wallpaper: await shrink(f, 1000) }); };
+  $("w-set").onclick = () => { const u = $("w-url").value.trim(); if (!/^https?:\/\//i.test(u)) return alert("Paste a full image URL starting with http(s)://"); saveTheme({ wallpaper: u }); $("w-url").value = ""; };
+  $("w-reset").onclick = () => saveTheme({ wallpaper: "", accent: "zapp" });
+  $("sw").onclick = (e) => { const b = e.target.closest("[data-acc]"); if (b) saveTheme({ accent: b.dataset.acc }); };
+  $("info-btn").onclick = () => dm.classList.toggle("info-off");
+  $("mem-q").oninput = (e) => { mq = e.target.value; drawMembers(); };
+
+  /* --- send / typing --- */
+  const inp = $("send").querySelector("input");
+  async function send(text, img) {
+    if (!text && !img) return;
+    inp.value = ""; lastTyp = 0;
+    await setDoc(ref, { ...base(), last: text || "📷 Photo", lastAt: serverTimestamp(), lastBy: mine.username, typing: { [me.uid]: 0 }, seen: { [me.uid]: Date.now() } }, { merge: true });
+    await addDoc(collection(db, CHATS, id, "msgs"), { from: me.uid, name: mine.username, text: text || "", ...(img ? { img } : {}), createdAt: serverTimestamp() });
+  }
+  $("send").onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (t) send(t).catch((x) => alert(x.message)); };
+  $("m-file").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; e.target.value = ""; send(inp.value.trim(), await shrink(f, 800)).catch((x) => alert(x.message)); };
+  inp.oninput = () => { if (!chat.loaded) return; const n = Date.now(); if (n - lastTyp > 2500) { lastTyp = n; touch({ typing: { [me.uid]: n } }); } };
+  inp.onblur = () => { lastTyp = 0; if (chat.loaded) touch({ typing: { [me.uid]: 0 } }); };
+  const openImg = (e) => {
+    const el = e.target.closest("[data-img]"); if (!el) return;
+    const m = list[+el.dataset.img];
+    viewStories([{ imageUrl: m.img, username: m.name || "photo", pic: "", createdAt: m.createdAt }], true);
   };
+  $("msgs").onclick = openImg; $("media").onclick = openImg;
+
+  /* --- lounge --- */
+  loungeInit(id, grp ? "" : name);
+  offs.push(loungeStop);
+  $("lounge-btn").onclick = openLounge;
+  $("lpill").onclick = (e) => { if (e.target.closest("[data-act=leaveall]")) leaveAll(); else openLounge(); };
+}
+
+/* ---------- new message / group compose ---------- */
+let sel = new Map(), cres = {}, ctimer;
+function openCompose() {
+  closePop(); pop = "compose"; sel = new Map(); cres = {};
+  $("cq").value = ""; $("cname").value = ""; $("cres").innerHTML = ""; drawSel();
+  $("compose").showModal(); syncDock(); $("cq").focus();
+}
+function drawSel() {
+  $("csel").innerHTML = [...sel.values()].map((u) => `<button type="button" class="chip" data-rm="${u.uid}">${esc(u.username)} ✕</button>`).join("");
+  $("cname").hidden = sel.size < 2; $("cgo").disabled = !sel.size;
+  $("cgo").textContent = sel.size > 1 ? "Create group" : "Chat";
+}
+function drawRes() {
+  const l = Object.values(cres);
+  $("cres").innerHTML = l.length ? l.map((u) => `<div class="urow pick ${sel.has(u.uid) ? "on" : ""}" data-pick="${u.uid}">${ring(u.username, "sm", u.avatar)}<div class="grow"><b>${esc(u.username)}</b><div class="muted-s">${esc(u.name || "")}</div></div><span>${sel.has(u.uid) ? "✓" : ""}</span></div>`).join("")
+    : $("cq").value.trim() ? '<p class="empty">No results found.</p>' : "";
+}
+$("cq").oninput = (e) => {
+  clearTimeout(ctimer);
+  ctimer = setTimeout(async () => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) { cres = {}; return drawRes(); }
+    const s = await getDocs(query(collection(db, USERS), where("usernameLower", ">=", q), where("usernameLower", "<=", q + "\uf8ff"), limit(10)));
+    cres = {}; s.docs.forEach((d) => { if (d.id !== me.uid) cres[d.id] = { ...d.data(), uid: d.id }; });
+    drawRes();
+  }, 250);
+};
+$("compose").addEventListener("click", (e) => {
+  const p = e.target.closest("[data-pick]"), r = e.target.closest("[data-rm]");
+  if (p) { const u = cres[p.dataset.pick]; if (u) sel.has(u.uid) ? sel.delete(u.uid) : sel.set(u.uid, u); drawSel(); drawRes(); }
+  if (r) { sel.delete(r.dataset.rm); drawSel(); drawRes(); }
+});
+$("cgo").onclick = async () => {
+  const us = [...sel.values()]; if (!us.length) return;
+  if (us.length === 1) { $("compose").close(); location.hash = `#/messages/${chatId(me.uid, us[0].uid)}/${encodeURIComponent(us[0].username)}`; return; }
+  const id = "g-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const members = [me.uid, ...us.map((u) => u.uid)];
+  const title = $("cname").value.trim() || us.slice(0, 3).map((u) => u.username).join(", ");
+  const names = Object.fromEntries([[me.uid, mine.username], ...us.map((u) => [u.uid, u.username])]);
+  try {
+    await setDoc(doc(db, CHATS, id), { group: true, title, members, admins: [me.uid], names, last: "created the group", lastBy: mine.username, lastAt: serverTimestamp(), createdAt: serverTimestamp() });
+    $("compose").close(); location.hash = `#/messages/${id}/g`;
+  } catch (x) { alert(x.message); }
+};
+
+/* ================= LOUNGE (voice / video / music) ================= */
+const fresh = () => ({ id: "", title: "", tab: "voice", n: 0, inRoom: false, listening: false, muted: false, deaf: false, cam: false,
+  peers: {}, raw: {}, pend: {}, watch: {}, speak: {}, mic: null, camTrack: null, scr: null, vstream: null, mus: null, cur: null, key: "",
+  joined: 0, aud: null, yt: null, ytp: null, hb: 0, tick: 0, unsub: null, sigUnsub: null, chain: Promise.resolve() });
+const L = fresh();
+const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+let AC;
+const put = (id, h) => { const e = $(id); if (e && e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } };
+const parts = () => { const n = Date.now(), o = {}; for (const [u, x] of Object.entries(L.raw)) if (u !== "music" && x.in && n - (x.ts || 0) < 45000) o[u] = x; return o; };
+const vtrack = () => L.scr || L.camTrack || null;
+const presRef = () => doc(db, CHATS, L.id, "lounge", me.uid);
+const presence = () => L.id && setDoc(presRef(), { name: mine.username, in: L.inRoom, muted: L.muted, deaf: L.deaf, cam: L.cam, ts: Date.now() }).catch(() => {});
+const sig = (to, type, data) => addDoc(collection(db, CHATS, L.id, "signals"), { from: me.uid, to, type, data: JSON.stringify(data), ts: Date.now() }).catch(() => {});
+const glowAll = () => $$("#lounge [data-u]").forEach((el) => el.classList.toggle("speak", !!L.speak[el.dataset.u]));
+const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+function loungeInit(id, title) {
+  loungeStop();
+  L.id = id; L.title = title;
+  L.aud = new Audio(); L.aud.onended = endTrack;
+  L.unsub = onSnapshot(collection(db, CHATS, id, "lounge"), (s) => {
+    L.raw = {}; s.forEach((d) => (L.raw[d.id] = d.data()));
+    L.mus = L.raw.music || null;
+    if (L.inRoom) reconcile();
+    renderAll(); musicSync();
+  }, () => {});
+  L.tick = setInterval(() => { musicSync(); if (++L.n % 5 === 0) { if (L.inRoom) reconcile(); renderAll(); } pill(); }, 1000);
+}
+function loungeStop() {
+  if (!L.id) return;
+  leaveVoice(); stopMusic();
+  L.unsub?.(); clearInterval(L.tick);
+  try { L.yt?.destroy?.(); } catch {}
+  if ($("yt-box")) $("yt-box").innerHTML = '<div id="yt"></div>';
+  Object.assign(L, fresh());
+}
+function openLounge() {
+  closePop(); pop = "lounge";
+  $("l-sub").textContent = L.title || "";
+  $("lounge").showModal(); renderAll(); syncDock();
+}
+$("lounge").addEventListener("close", () => pill());
+$("lounge").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-t]"); if (t) { L.tab = t.dataset.t; return renderAll(); }
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  ({ join: joinVoice, leave: () => { leaveVoice(); renderAll(); }, mute: toggleMute, deaf: toggleDeaf, cam: toggleCam, screen: toggleScreen,
+     pop: popOut, listen: startListen, mleave: leaveMusic, mplay: togglePlay, mnext: nextTrack, mpick: () => pickTrack(+a.dataset.i) })[a.dataset.act]?.();
+});
+
+/* --- rendering --- */
+function renderAll() {
+  pill();
+  if (!$("lounge").open) return;
+  $$("#l-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === L.tab));
+  $("l-voice").hidden = L.tab !== "voice"; $("l-video").hidden = L.tab !== "video"; $("l-music").hidden = L.tab !== "music";
+  rVoice(); rVideo(); rMusic();
+}
+function pill() {
+  const el = $("lpill"); if (!el) return;
+  const on = (L.inRoom || L.listening) && !$("lounge").open;
+  el.hidden = !on; if (!on) return;
+  const tr = L.mus?.queue?.[L.mus.idx], bits = [];
+  if (L.inRoom) bits.push("🎙 Voice · " + Object.keys(parts()).length);
+  if (L.listening) bits.push("♪ " + (tr ? esc(tr.title) : "Listening"));
+  put("lpill", `<span>🎧</span><span class="grow">${bits.join(" · ")}</span><button class="btn sm gray" data-act="leaveall">Leave</button>`);
+}
+function pdata(u, x) { return u === me.uid ? { ...x, name: mine.username, muted: L.muted, deaf: L.deaf, cam: L.cam } : x; }
+function roster() {
+  const P = parts(); if (L.inRoom) P[me.uid] = pdata(me.uid, P[me.uid] || {});
+  const miss = Object.keys(P).filter((u) => !ucache[u]); if (miss.length) loadUsers(miss).then(renderAll);
+  return P;
+}
+function rVoice() {
+  const P = roster(), ids = Object.keys(P);
+  const list = ids.map((u) => { const x = P[u], n = x.name || ucache[u]?.username || "user";
+    return `<div class="lp" data-u="${u}">${ring(n, "sm", ucache[u]?.avatar)}<b class="grow">${esc(n)}</b>${x.deaf ? "<span title='Deafened'>🙉</span>" : x.muted ? "<span title='Muted'>🔇</span>" : ""}</div>`; }).join("");
+  const ctl = L.inRoom
+    ? `<button class="btn sm gray" data-act="mute">${L.muted ? "🔇 Unmute" : "🎙 Mute"}</button><button class="btn sm gray" data-act="deaf">${L.deaf ? "🙉 Undeafen" : "🎧 Deafen"}</button><button class="btn sm danger" data-act="leave">Leave</button>`
+    : '<button class="btn" data-act="join">Join voice</button>';
+  put("l-voice", `<div class="lpl">${list || '<p class="muted-s">Nobody is in the voice room yet.</p>'}</div><div class="ctl">${ctl}</div>`);
+  glowAll();
+}
+function rVideo() {
+  const P = L.inRoom ? roster() : {}, ids = Object.keys(P), grid = $("vgrid");
+  [...grid.children].forEach((t) => { if (!ids.includes(t.dataset.u)) t.remove(); });
+  ids.forEach((u) => {
+    let t = grid.querySelector(`[data-u="${u}"]`);
+    if (!t) { t = document.createElement("div"); t.className = "tile"; t.dataset.u = u; t.innerHTML = '<video autoplay playsinline muted></video><div class="tav"></div><span class="tn"></span>'; grid.append(t); }
+    const x = P[u], v = t.querySelector("video"), st = u === me.uid ? L.vstream : L.peers[u]?.st, n = x.name || ucache[u]?.username || "user";
+    if (st && v.srcObject !== st) v.srcObject = st;
+    if (!st && v.srcObject) v.srcObject = null;
+    t.classList.toggle("cam", !!x.cam);
+    const h = ring(n, "lg", ucache[u]?.avatar), av_ = t.querySelector(".tav"); if (av_.dataset.h !== h) { av_.dataset.h = h; av_.innerHTML = h; }
+    t.querySelector(".tn").textContent = n + (x.muted ? " 🔇" : "");
+  });
+  put("v-ctl", L.inRoom
+    ? `<div class="ctl"><button class="btn sm gray" data-act="cam">${L.camTrack ? "📷 Camera off" : "📷 Camera on"}</button><button class="btn sm gray" data-act="screen">${L.scr ? "🖥 Stop sharing" : "🖥 Share screen"}</button><button class="btn sm gray" data-act="pop">⧉ Pop-out</button></div>`
+    : '<div class="ctl"><button class="btn" data-act="join">Join the room to use video</button></div>');
+  glowAll();
+}
+function rMusic() {
+  const st = L.mus, q = st?.queue || [], tr = q[st?.idx], pl = !!st?.playing;
+  put("m-info", tr ? `<b>${esc(tr.title)}</b><div class="muted-s">added by ${esc(tr.by)}${L.listening ? "" : " · you're not listening"}</div>` : '<p class="muted-s">The queue is empty. Paste a link below.</p>');
+  put("m-ctl", L.listening
+    ? `<div class="ctl"><button class="btn sm gray" data-act="mplay">${pl ? "⏸ Pause" : "▶ Play"}</button><button class="btn sm gray" data-act="mnext">⏭ Next</button><button class="btn sm danger" data-act="mleave">Leave music</button></div>`
+    : '<div class="ctl"><button class="btn" data-act="listen">Listen together</button></div>');
+  put("m-q", q.map((t, i) => `<div class="qi ${i === st.idx ? "on" : ""}" data-act="mpick" data-i="${i}"><span>${i === st.idx ? "♪" : i + 1}</span><span class="grow">${esc(t.title)}</span><span class="muted-s">${esc(t.by)}</span></div>`).join(""));
+}
+
+/* --- voice / video (WebRTC mesh, signalling over Firestore) --- */
+async function joinVoice() {
+  if (L.inRoom) return;
+  try { L.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { L.mic = null; alert("Microphone is blocked, so you'll join listen-only."); }
+  L.inRoom = true; L.muted = !L.mic; L.deaf = false; L.joined = Date.now();
+  AC ||= new (window.AudioContext || window.webkitAudioContext)(); AC.resume?.();
+  if (L.mic) watch(me.uid, L.mic);
+  L.sigUnsub = onSnapshot(query(collection(db, CHATS, L.id, "signals"), where("to", "==", me.uid)), (s) => {
+    s.docChanges().filter((c) => c.type === "added").map((c) => c.doc).sort((a, b) => a.data().ts - b.data().ts).forEach((d) => {
+      const x = d.data(); deleteDoc(d.ref).catch(() => {});
+      if (x.ts > L.joined - 5000) L.chain = L.chain.then(() => onSignal(x)).catch(() => {});
+    });
+  }, () => {});
+  await presence(); clearInterval(L.hb); L.hb = setInterval(presence, 15000);
+  reconcile(); renderAll();
+}
+function leaveVoice() {
+  if (!L.inRoom && !Object.keys(L.peers).length) return;
+  const was = L.inRoom; L.inRoom = false;
+  Object.keys(L.peers).forEach(dropPeer);
+  [L.mic && L.mic.getTracks(), L.camTrack && [L.camTrack], L.scr && [L.scr]].forEach((a) => a && a.forEach((t) => t.stop()));
+  L.mic = L.camTrack = L.scr = L.vstream = null; L.cam = false; L.muted = L.deaf = false;
+  clearInterval(L.hb); L.sigUnsub?.(); L.sigUnsub = null;
+  Object.values(L.watch).forEach(clearInterval); L.watch = {}; L.speak = {};
+  if (was && L.id) setDoc(presRef(), { name: mine.username, in: false, ts: Date.now() }).catch(() => {});
+}
+addEventListener("pagehide", leaveVoice);
+function leaveAll() { leaveVoice(); leaveMusic(); }
+
+function reconcile() {
+  const ids = Object.keys(parts()).filter((u) => u !== me.uid);
+  ids.forEach((u) => { if (!L.peers[u] && me.uid < u) callPeer(u).catch(() => dropPeer(u)); });
+  Object.keys(L.peers).forEach((u) => { if (!ids.includes(u)) dropPeer(u); });
+}
+function makePeer(u) {
+  const pc = new RTCPeerConnection(ICE), st = new MediaStream(), p = { pc, st, q: [] };
+  L.peers[u] = p;
+  pc.onicecandidate = (e) => e.candidate && sig(u, "ice", e.candidate.toJSON());
+  pc.ontrack = (e) => { st.addTrack(e.track); attachRemote(u); };
+  return p;
+}
+async function callPeer(u) {
+  const p = makePeer(u), pc = p.pc, vt = vtrack();
+  pc.addTransceiver(L.mic ? L.mic.getAudioTracks()[0] : "audio", { direction: "sendrecv" });
+  pc.addTransceiver(vt || "video", { direction: "sendrecv" });
+  const o = await pc.createOffer(); await pc.setLocalDescription(o);
+  sig(u, "offer", { type: o.type, sdp: o.sdp });
+}
+const flush = async (p) => { for (const c of p.q.splice(0)) await p.pc.addIceCandidate(c).catch(() => {}); };
+async function onSignal(s) {
+  const u = s.from, d = JSON.parse(s.data);
+  let p = L.peers[u];
+  if (s.type === "offer") {
+    if (p) dropPeer(u);
+    p = makePeer(u); p.q = L.pend[u] || []; delete L.pend[u];
+    await p.pc.setRemoteDescription(d); await flush(p);
+    const tc = p.pc.getTransceivers(), vt = vtrack();
+    tc.forEach((t) => (t.direction = "sendrecv"));
+    const a = tc.find((t) => t.receiver.track.kind === "audio"), v = tc.find((t) => t.receiver.track.kind === "video");
+    if (L.mic && a) await a.sender.replaceTrack(L.mic.getAudioTracks()[0]);
+    if (vt && v) await v.sender.replaceTrack(vt);
+    const ans = await p.pc.createAnswer(); await p.pc.setLocalDescription(ans);
+    sig(u, "answer", { type: ans.type, sdp: ans.sdp });
+  } else if (s.type === "ice") {
+    if (!p) (L.pend[u] ||= []).push(d);
+    else if (p.pc.remoteDescription) p.pc.addIceCandidate(d).catch(() => {});
+    else p.q.push(d);
+  } else if (p && s.type === "answer") { await p.pc.setRemoteDescription(d); await flush(p); }
+}
+function dropPeer(u) {
+  const p = L.peers[u]; if (!p) return;
+  try { p.pc.close(); } catch {}
+  delete L.peers[u]; clearInterval(L.watch[u]); delete L.watch[u]; delete L.speak[u];
+  $("laudio")?.querySelector(`[data-u="${u}"]`)?.remove();
+  renderAll();
+}
+function attachRemote(u) {
+  const p = L.peers[u]; if (!p) return;
+  let a = $("laudio").querySelector(`[data-u="${u}"]`);
+  if (!a) { a = document.createElement("audio"); a.dataset.u = u; a.autoplay = true; $("laudio").append(a); }
+  if (a.srcObject !== p.st) a.srcObject = p.st;
+  a.muted = L.deaf; a.play?.().catch(() => {});
+  if (!L.watch[u] && p.st.getAudioTracks().length) { try { watch(u, p.st); } catch {} }
+  renderAll();
+}
+function watch(u, stream) {
+  AC ||= new (window.AudioContext || window.webkitAudioContext)();
+  const an = AC.createAnalyser(); an.fftSize = 512;
+  AC.createMediaStreamSource(stream).connect(an);
+  const buf = new Uint8Array(an.fftSize);
+  L.watch[u] = setInterval(() => {
+    an.getByteTimeDomainData(buf);
+    let s = 0; for (const v of buf) s += (v - 128) ** 2;
+    const sp = Math.sqrt(s / buf.length) > 6 && !(u === me.uid && L.muted);
+    if (!!L.speak[u] !== sp) { L.speak[u] = sp; glowAll(); }
+  }, 140);
+}
+function toggleMute() {
+  if (!L.mic) return alert("No microphone available.");
+  L.muted = !L.muted; if (!L.muted) L.deaf = false;
+  L.mic.getAudioTracks()[0].enabled = !L.muted;
+  $$("#laudio audio").forEach((a) => (a.muted = L.deaf));
+  presence(); renderAll();
+}
+function toggleDeaf() {
+  L.deaf = !L.deaf;
+  if (L.deaf) { L.muted = true; if (L.mic) L.mic.getAudioTracks()[0].enabled = false; }
+  $$("#laudio audio").forEach((a) => (a.muted = L.deaf));
+  presence(); renderAll();
+}
+function applyVideo() {
+  const t = vtrack();
+  Object.values(L.peers).forEach((p) => p.pc.getTransceivers().forEach((x) => x.receiver.track.kind === "video" && x.sender.replaceTrack(t).catch(() => {})));
+  L.cam = !!t; L.vstream = t ? new MediaStream([t]) : null;
+  presence(); renderAll();
+}
+async function toggleCam() {
+  if (!L.inRoom) return;
+  if (L.camTrack) { L.camTrack.stop(); L.camTrack = null; }
+  else { try { L.camTrack = (await navigator.mediaDevices.getUserMedia({ video: true })).getVideoTracks()[0]; } catch { return alert("Camera is blocked or unavailable."); } }
+  applyVideo();
+}
+async function toggleScreen() {
+  if (!L.inRoom) return;
+  if (L.scr) { L.scr.stop(); L.scr = null; }
+  else {
+    try { L.scr = (await navigator.mediaDevices.getDisplayMedia({ video: true })).getVideoTracks()[0]; L.scr.onended = () => { L.scr = null; applyVideo(); }; }
+    catch { return; }
+  }
+  applyVideo();
+}
+function popOut() {
+  const ts = [...$("vgrid").querySelectorAll(".tile.cam")], t = ts.find((x) => x.dataset.u !== me.uid) || ts[0];
+  if (!t) return alert("Turn on a camera or share your screen first.");
+  const v = t.querySelector("video");
+  if (!v.requestPictureInPicture) return alert("Pop-out isn't supported in this browser.");
+  v.requestPictureInPicture().catch(() => alert("Pop-out isn't available right now."));
+}
+
+/* --- music (Listen Together) --- */
+const mset = (x) => setDoc(doc(db, CHATS, L.id, "lounge", "music"), { ...x, by: me.uid }, { merge: true }).catch((e) => alert(e.message));
+const curPos = (st) => (st?.playing ? (st.pos || 0) + (Date.now() - (st.ref || Date.now())) / 1000 : st?.pos || 0);
+let ytLoad;
+const ytReady = () => (ytLoad ||= new Promise((ok) => {
+  if (window.YT?.Player) return ok();
+  window.onYouTubeIframeAPIReady = ok;
+  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s);
+}));
+function parseTrack(u) {
+  u = u.trim();
+  const m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
+  if (m) return { kind: "yt", vid: m[1], url: u, title: "YouTube · " + m[1] };
+  if (/^https?:\/\//i.test(u)) { let t = u; try { t = decodeURIComponent(u.split("?")[0].split("/").pop()) || u; } catch {} return { kind: "audio", url: u, title: t }; }
+  return null;
+}
+$("m-form").onsubmit = (e) => {
+  e.preventDefault();
+  const t = parseTrack($("m-url").value);
+  if (!t) return alert("Paste a YouTube link or a direct audio link (mp3, m4a, ogg...).");
+  const q = L.mus?.queue || [];
+  mset({ queue: [...q, { ...t, by: mine.username }], ...(q.length ? {} : { idx: 0, playing: true, pos: 0, ref: Date.now() }) });
+  $("m-url").value = "";
+};
+$("m-prog").onclick = (e) => {
+  const d = L.listening && L.cur ? mDur() : 0; if (!d) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  mset({ pos: ((e.clientX - r.left) / r.width) * d, ref: Date.now() });
+};
+const startListen = () => { L.listening = true; musicSync(); renderAll(); };
+function leaveMusic() { L.listening = false; stopMusic(); renderAll(); }
+const togglePlay = () => L.mus?.queue?.length && mset({ playing: !L.mus.playing, pos: curPos(L.mus), ref: Date.now() });
+const pickTrack = (i) => mset({ idx: i, pos: 0, ref: Date.now(), playing: true });
+function nextTrack() {
+  const st = L.mus; if (!st) return;
+  const n = st.idx + 1;
+  mset(n < st.queue.length ? { idx: n, pos: 0, ref: Date.now(), playing: true } : { playing: false, pos: 0, ref: Date.now() });
+}
+function endTrack() { const st = L.mus; if (st && L.listening) nextTrack(); }
+function stopMusic() { try { L.aud?.pause(); L.yt?.pauseVideo?.(); } catch {} L.key = ""; L.cur = null; }
+const mPos = () => (L.cur?.kind === "yt" ? L.yt?.getCurrentTime?.() || 0 : L.aud.currentTime);
+const mDur = () => (L.cur?.kind === "yt" ? L.yt?.getDuration?.() || 0 : L.aud.duration || 0);
+function loadTrack(tr) {
+  const yt = tr.kind === "yt";
+  $("yt-box").hidden = !yt;
+  if (yt) {
+    L.aud.pause();
+    L.ytp ||= ytReady().then(() => new Promise((ok) => new YT.Player("yt", { playerVars: { playsinline: 1, controls: 0 },
+      events: { onReady: (e) => ok(e.target), onStateChange: (e) => e.data === 0 && endTrack() } })));
+    L.ytp.then((p) => { L.yt = p; if (L.cur === tr) p.loadVideoById(tr.vid); });
+  } else { try { L.yt?.pauseVideo?.(); } catch {} L.aud.src = tr.url; }
+}
+function mSync(want, play) {
+  if (L.cur.kind === "yt") {
+    const y = L.yt; if (!y?.getPlayerState) return;
+    if (Math.abs(y.getCurrentTime() - want) > 2.5) y.seekTo(want, true);
+    const s = y.getPlayerState();
+    if (play && s !== 1 && s !== 3) y.playVideo(); else if (!play && s === 1) y.pauseVideo();
+  } else {
+    const a = L.aud;
+    if (a.readyState < 1) { if (play && a.paused) a.play().catch(() => {}); return; }
+    if (Math.abs(a.currentTime - want) > 2.5) a.currentTime = want;
+    if (play && a.paused) a.play().catch(() => {}); else if (!play && !a.paused) a.pause();
+  }
+}
+function musicSync() {
+  const st = L.mus, tr = st?.queue?.[st.idx];
+  if (!L.listening || !tr) { if (L.cur) stopMusic(); }
+  else {
+    const key = st.idx + "|" + tr.url;
+    if (L.key !== key) { L.key = key; L.cur = tr; loadTrack(tr); }
+    mSync(curPos(st), !!st.playing);
+  }
+  if (!$("lounge").open || L.tab !== "music") return;
+  const d = L.listening && L.cur ? mDur() : 0, p = L.listening && L.cur ? mPos() : curPos(st);
+  $("m-bar").style.width = d ? Math.min(100, (p / d) * 100) + "%" : "0%";
+  $("m-time").textContent = d ? `${fmt(p)} / ${fmt(d)}` : tr ? fmt(p) : "";
 }
 
 /* ---------- stories ---------- */
 let stT;
 const closeSV = () => { clearTimeout(stT); $("sv").hidden = true; $("sv").innerHTML = ""; };
 addEventListener("keydown", (e) => e.key === "Escape" && closeSV());
-function viewStories(list) {
+function viewStories(list, hold) {
   let i = 0;
   const show = () => {
     clearTimeout(stT);
     if (i >= list.length) return closeSV();
     const s = list[i];
     $("sv").hidden = false;
-    $("sv").innerHTML = `<div class="bars">${list.map((_, k) => `<i class="${k < i ? "done" : k === i ? "run" : ""}"></i>`).join("")}</div>
+    $("sv").innerHTML = `${hold ? "" : `<div class="bars">${list.map((_, k) => `<i class="${k < i ? "done" : k === i ? "run" : ""}"></i>`).join("")}</div>`}
       <div class="svh">${av(s.username, s.pic)}<b>${esc(s.username)}</b><span>${ago(s.createdAt)}</span><button data-x aria-label="Close">✕</button></div>
       <img src="${esc(okSrc(s.imageUrl))}" alt="">`;
-    stT = setTimeout(() => { i++; show(); }, 5000);
+    if (!hold) stT = setTimeout(() => { i++; show(); }, 5000);
   };
   $("sv").onclick = (e) => {
     if (e.target.closest("[data-x]")) return closeSV();
@@ -617,6 +1274,7 @@ $("edit-form").onsubmit = async (e) => {
       } catch (x) { console.warn(x.message); }
     }
     Object.assign(mine, data);
+    delete ucache[me.uid];
     $("me-av").innerHTML = av(mine.username, mine.avatar);
     $("b-me").href = "#/u/" + username;
     $("edit").close();
@@ -628,7 +1286,10 @@ $("edit-form").onsubmit = async (e) => {
 /* ---------- pop-ups: only one open at a time ---------- */
 let pop = "", routeKey = "home", timer;
 const anyOpen = () => $$("dialog[open]").length || [...$$(".fly")].some((f) => !f.hidden);
-const syncDock = () => $$("#dock [data-tip]").forEach((el) => el.classList.toggle("on", pop ? el.dataset.pop === pop : el.dataset.nav === routeKey));
+const syncDock = () => {
+  const dp = ["search", "notif", "more", "create"].includes(pop) ? pop : "";
+  $$("#dock [data-tip]").forEach((el) => el.classList.toggle("on", dp ? el.dataset.pop === dp : el.dataset.nav === routeKey));
+};
 function closeFly() { $$(".fly").forEach((f) => (f.hidden = true)); if (!anyOpen()) { pop = ""; syncDock(); } }
 function closePop() { $$(".fly").forEach((f) => (f.hidden = true)); $$("dialog[open]").forEach((d) => d.close()); pop = ""; syncDock(); }
 
