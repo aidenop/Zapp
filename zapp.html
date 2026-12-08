@@ -33,7 +33,8 @@ body::before{content:"";position:fixed;inset:-20%;z-index:var(--z-bg);background
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0}
 input,textarea,select{font:inherit;color:inherit;background:var(--recess);border:1px solid var(--line);border-radius:14px;padding:10px 12px;outline:0}
-input:focus,textarea:focus,select:focus{border-color:rgba(0,149,246,.55)}
+/* FIX 2: focus border follows accent colour */
+input:focus,textarea:focus,select:focus{border-color:color-mix(in srgb,var(--blue) 55%,transparent)}
 
 .glass{position:relative;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--edge);box-shadow:0 12px 36px rgba(0,0,0,.18);border-radius:24px}
 .glass::before{content:"";position:absolute;top:0;left:22px;right:22px;height:1px;border-radius:1px;background:linear-gradient(90deg,transparent,var(--rim) 20%,var(--rim) 80%,transparent);pointer-events:none}
@@ -48,8 +49,9 @@ input:focus,textarea:focus,select:focus{border-color:rgba(0,149,246,.55)}
 .empty{text-align:center;color:var(--mute);padding:40px 16px;font-size:.9rem}
 
 /* buttons */
-.btn{position:relative;overflow:hidden;color:var(--fg);border-radius:14px;padding:9px 16px;font-weight:600;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06)),rgba(0,149,246,.32);border:1px solid var(--edge);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 var(--rim),0 4px 14px rgba(0,0,0,.14);transition:transform .25s var(--spring),box-shadow .25s,background .25s}
-.btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.12)),rgba(0,149,246,.45)}
+/* FIX 2: button background follows accent colour */
+.btn{position:relative;overflow:hidden;color:var(--fg);border-radius:14px;padding:9px 16px;font-weight:600;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06)),color-mix(in srgb,var(--blue) 32%,transparent);border:1px solid var(--edge);backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 var(--rim),0 4px 14px rgba(0,0,0,.14);transition:transform .25s var(--spring),box-shadow .25s,background .25s}
+.btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.12)),color-mix(in srgb,var(--blue) 45%,transparent)}
 .btn:active{transform:scale(.95)}
 .btn:disabled{opacity:.45;pointer-events:none}
 .btn.sm{padding:6px 13px;font-size:.84rem}
@@ -75,7 +77,8 @@ input:focus,textarea:focus,select:focus{border-color:rgba(0,149,246,.55)}
 .dock [data-tip]{position:relative;width:42px;height:42px;border-radius:18px;display:grid;place-items:center;color:var(--fg);opacity:.74;transition:opacity .2s,background .2s,transform .35s var(--spring),box-shadow .2s}
 .dock [data-tip]:hover{opacity:1;background:var(--hi);transform:translateY(-3px);box-shadow:inset 0 1px 0 var(--rim)}
 .dock [data-tip]:active{transform:scale(.9)}
-.dock [data-tip].on{opacity:1;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06)),rgba(0,149,246,.22);box-shadow:inset 0 1px 0 var(--rim),0 4px 12px rgba(0,149,246,.22)}
+/* FIX 2: active dock icon follows accent colour */
+.dock [data-tip].on{opacity:1;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06)),color-mix(in srgb,var(--blue) 22%,transparent);box-shadow:inset 0 1px 0 var(--rim),0 4px 12px color-mix(in srgb,var(--blue) 22%,transparent)}
 .dock [data-tip]::before{content:"";position:absolute;bottom:2px;left:50%;width:5px;height:3px;margin-left:-2.5px;border-radius:3px;background:var(--blue);opacity:0;transition:width .3s var(--spring),margin .3s var(--spring),opacity .2s}
 .dock [data-tip].on::before{width:16px;margin-left:-8px;opacity:1}
 .dock [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 12px);left:50%;transform:translate(-50%,4px);padding:5px 10px;border-radius:10px;font-size:.72rem;font-weight:600;white-space:nowrap;background:rgba(20,20,28,.85);color:#fff;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
@@ -2333,7 +2336,13 @@ $$("dialog").forEach((d) => {
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   d.addEventListener("close", () => { if (!anyOpen()) { pop = ""; syncDock(); } });
 });
+
+/* FIX 1 (the actual bug): when a menu button re-renders the menu (Themes, Settings, back,
+   Light/Dark, gradient chips), the clicked element is removed from the page. The click then
+   reaches this handler with a detached target, closest(".fly") finds nothing, and the menu
+   closed itself. Ignoring detached targets keeps the menu open. */
 document.addEventListener("click", (e) => {
+  if (!e.target.isConnected) return;
   if (e.target.closest(".fly a") || !e.target.closest(".fly,[data-pop]")) closeFly();
 });
 addEventListener("keydown", (e) => e.key === "Escape" && closeFly());
