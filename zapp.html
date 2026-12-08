@@ -322,8 +322,7 @@ img.av{display:block}
 .srch-hit{padding:7px 9px;border-radius:10px;background:var(--recess);font-size:.8rem;cursor:pointer;transition:background .15s}
 .srch-hit:hover{background:var(--hi)}
 
-/* 1-on-1 listen together bar + direct music search */
-.solo-music{margin:8px 14px 0;padding:10px 12px;border-radius:16px;background:var(--recess);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+/* direct music search */
 .m-live-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:700;background:rgba(61,220,132,.18);color:#3ddc84}
 .m-live-dot{width:7px;height:7px;border-radius:50%;background:#3ddc84}
 .m-res-list{display:flex;flex-direction:column;gap:4px;max-height:175px;overflow-y:auto}
@@ -634,7 +633,6 @@ const readDataUrl = (file) => new Promise((ok, err) => {
 });
 
 const shrink = async (file, max) => {
-  // Preserve animated .gif bytes directly without canvas rasterization
   if (file.type === "image/gif" || /\.gif$/i.test(file.name || "")) {
     const dataUrl = await readDataUrl(file);
     if (dataUrl.length > 780000) throw new Error("GIF is too large for Firestore (keep under ~550KB).");
@@ -652,7 +650,7 @@ const shrink = async (file, max) => {
   });
 };
 
-/* ---------- SVG Icons (Modern Chat & Action Set) ---------- */
+/* ---------- SVG Icons ---------- */
 const IC = {
   reply: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>',
   fwd: '<svg class="ic" viewBox="0 0 24 24"><path d="M15 17l5-5-5-5"/><path d="M20 12H9a5 5 0 0 0-5 5v2"/></svg>',
@@ -667,7 +665,7 @@ const IC = {
   attach: '<svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
 };
 
-/* ---------- Themes (Light/Dark + Discord Gradients + Custom Color Palette) ---------- */
+/* ---------- Themes ---------- */
 const GRAD_THEMES = {
   default: { label: "Zapp Glass", dark: "radial-gradient(45% 45% at 15% 20%,rgba(140,70,220,.32),transparent),radial-gradient(45% 45% at 85% 15%,rgba(60,110,230,.28),transparent),radial-gradient(50% 50% at 70% 90%,rgba(255,140,90,.18),transparent)", light: "radial-gradient(35% 35% at 15% 20%,rgba(214,41,118,.24),transparent),radial-gradient(35% 35% at 85% 15%,rgba(79,91,213,.24),transparent),radial-gradient(40% 40% at 70% 90%,rgba(254,218,117,.22),transparent)", swatch: "linear-gradient(135deg,#8c46dc,#3c6ee6)" },
   nitro_blurple: { label: "Blurple Dusk", dark: "linear-gradient(135deg,#2b245c,#171330 60%,#3b2d7a)", light: "linear-gradient(135deg,#d9d4ff,#eef2ff 60%,#e3dcff)", swatch: "linear-gradient(135deg,#5865f2,#9b59b6)" },
@@ -726,7 +724,6 @@ $("auth-form").onsubmit = async (e) => {
     } else await signInWithEmailAndPassword(auth, $("email").value, $("password").value);
   } catch (err) { busy = false; fail(err); }
 };
-$("logout").addEventListener?.("click", () => { location.hash = ""; signOut(auth); });
 onAuthStateChanged(auth, (u) => {
   if (busy) return;
   if (u?.isAnonymous) return signOut(auth);
@@ -758,7 +755,7 @@ async function boot(user) {
 }
 
 /* ---------- routing & dock scroll-shrink ---------- */
-let offs = [], stories = {}, activePostUids = new Set(), prevPage = "";
+let offs = [], stories = {}, activePostUids = new Set(), prevPage = "", pop = "", routeKey = "home", moreView = "root", timer;
 addEventListener("hashchange", () => me && route());
 $$("[data-nav=home]").forEach((a) => (a.onclick = () => { if (!location.hash || location.hash === "#/") route(); }));
 
@@ -828,7 +825,6 @@ async function explore(v) {
   v.innerHTML = ps.length ? grid(ps) : '<p class="empty glass">Nothing to explore yet. Be the first to post.</p>';
 }
 
-/* ---------- Instagram-Style Profile + Compact Banner + Status Pill + GIF Support ---------- */
 async function profile(v, name) {
   const s = await getDocs(query(collection(db, USERS), where("usernameLower", "==", name.toLowerCase()), limit(1)));
   if (s.empty) { v.innerHTML = "<p class=\"empty glass\">Sorry, this page isn't available.</p>"; return; }
@@ -915,7 +911,7 @@ function postHTML(p) {
   </article>`;
 }
 
-/* ================= MESSAGES (EDGE-TO-EDGE + MODERN ICONS + DIRECT MUSIC) ================= */
+/* ================= MESSAGES ================= */
 const ucache = {};
 const isGroup = (id) => id.startsWith("g-");
 const ms = (t) => (t?.toMillis ? t.toMillis() : (typeof t === "number" ? t : Date.now()));
@@ -1103,7 +1099,6 @@ function thread(id, name) {
         <div class="th-acts">${soloHdr}${grpHdr}<button class="icon-btn" id="info-btn" title="Details" aria-label="Chat details">${IC.info}</button></div></div>
       <div class="pin-bar" id="pin-bar" hidden></div>
       <div class="lpill glass" id="lpill" hidden></div>
-      <div class="solo-music" id="solo-music" hidden></div>
       <div class="msgs" id="msgs"></div>
       <button type="button" class="jump-btn" id="jump-btn" hidden aria-label="Jump to bottom">↓</button>
       <div class="typing" id="typing"></div>
@@ -1609,11 +1604,7 @@ function thread(id, name) {
   if (!grp) {
     $("solo-call").onclick = () => { L.tab = "voice"; openLounge(); joinVoice(); };
     $("solo-vid").onclick = () => { L.tab = "video"; openLounge(); joinVoice().then(() => toggleCam()); };
-    $("solo-mus").onclick = () => {
-      L.tab = "music";
-      openLounge();
-      startListen();
-    };
+    $("solo-mus").onclick = () => { L.tab = "music"; openLounge(); startListen(); };
   } else {
     $("lounge-btn").onclick = openLounge;
   }
@@ -2189,7 +2180,7 @@ $("new-form").onsubmit = async (e) => {
   pickedMediaData = ""; e.target.reset(); $("new").close(); route();
 };
 
-/* ---------- edit profile (avatar, banner, status, GIFs) ---------- */
+/* ---------- edit profile ---------- */
 let newPic = "", newBanner = "";
 function openEdit() {
   newPic = ""; newBanner = "";
@@ -2245,8 +2236,7 @@ $("edit-form").onsubmit = async (e) => {
   } catch (x) { err.textContent = x.message; }
 };
 
-/* ---------- pop-ups & Hamburger (≡) Menu with Separate Themes & Settings ---------- */
-let pop = "", routeKey = "home", moreView = "root", timer;
+/* ---------- pop-ups & Hamburger (≡) Menu ---------- */
 const anyOpen = () => $$("dialog[open]").length || [...$$(".fly")].some((f) => !f.hidden);
 const syncDock = () => {
   const dp = ["search", "notif", "more", "create"].includes(pop) ? pop : "";
