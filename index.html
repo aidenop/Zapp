@@ -52,7 +52,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 @keyframes shimmer{to{background-position:-200% 0}}
 
 /* ===== Liquid surfaces: fully transparent, no blur, no frost ===== */
-.glass{position:relative;overflow:hidden;border:0;border-radius:26px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,-40%),rgba(255,255,255,.09),transparent 62%);
+.glass{position:relative;overflow:hidden;border:0;border-radius:26px;background:linear-gradient(135deg,rgba(255,255,255,.05),transparent 50%,rgba(150,110,255,.07));
   box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 var(--rim-s),inset 0 0 26px -8px var(--inner-glow),inset 0 -14px 24px -20px var(--inner-glow),var(--shadow);
   transition:box-shadow .6s var(--ease),transform .6s var(--ease)}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;
@@ -586,9 +586,111 @@ dialog h2{margin:0;font-size:1.05rem;text-align:center}
   .mrow{max-width:92%}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+/* ================= LIQUID v2 ================= */
+html{background:var(--bg)}
+body{background:transparent}
+body::before{display:none}
+
+/* animated purple / blue / pink ambient background */
+#liquid-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;filter:blur(26px);opacity:.55}
+[data-theme=dark] #liquid-bg{opacity:.85}
+#liquid-bg .blobs{position:absolute;inset:-12%;filter:url(#goo)}
+#liquid-bg i{position:absolute;border-radius:50%;will-change:transform}
+#liquid-bg i:nth-child(1){width:46vmax;height:46vmax;left:-6%;top:-10%;background:#8b5cf6;animation:bl1 23s ease-in-out infinite alternate}
+#liquid-bg i:nth-child(2){width:42vmax;height:42vmax;right:-8%;top:2%;background:#3b82f6;animation:bl2 27s ease-in-out infinite alternate}
+#liquid-bg i:nth-child(3){width:44vmax;height:44vmax;left:22%;bottom:-18%;background:#ec4899;animation:bl3 25s ease-in-out infinite alternate}
+#liquid-bg i:nth-child(4){width:26vmax;height:26vmax;left:44%;top:26%;background:#a855f7;animation:bl4 19s ease-in-out infinite alternate}
+#liquid-bg i:nth-child(5){width:24vmax;height:24vmax;left:6%;bottom:6%;background:#6366f1;animation:bl5 21s ease-in-out infinite alternate}
+@keyframes bl1{to{transform:translate(34vw,24vh) scale(1.25)}}
+@keyframes bl2{to{transform:translate(-30vw,30vh) scale(.85)}}
+@keyframes bl3{to{transform:translate(-26vw,-30vh) scale(1.2)}}
+@keyframes bl4{50%{transform:translate(-22vw,18vh) scale(1.4)}to{transform:translate(18vw,-14vh) scale(.8)}}
+@keyframes bl5{to{transform:translate(38vw,-26vh) scale(1.3)}}
+
+/* liquid refraction on every panel / popup / menu */
+.glass{backdrop-filter:url(#lq-warp) saturate(1.5) brightness(1.06);-webkit-backdrop-filter:url(#lq-warp) saturate(1.5) brightness(1.06)}
+.lens-on{backdrop-filter:var(--lens) url(#lq-warp) saturate(1.5) brightness(1.06)}
+
+/* liquid on EVERY small element */
+:is(.btn.gray,.fchip,.qp-chip,.chip,.comm-badge,.rpill,.status-pill,.qc-chip,.icon-btn,.new-circ,.attach,.in-ic,
+  .menu-item,.urow,.th-pin-btn,.ptabs button,.tabs button,.cp-tabs button,.inbox-tabs button,.seg-type,.seg-type button,
+  .toggle-row,.palette-row,.grad-chip,.track-card,.pl-card,.glass-sub,.cp-card,.cp-act,.act-row,.srch-hit,.date-sep,.pstats,
+  .rc-stats div,.cp-tiles div,.m-res-row,.bcast-item,.greel-card,.pick-zone,.in-wrap,.cp-link,.qi,.m-acts,.pin-bar,.ctx-bar,
+  .att-prev,.req-bar,.comm-ban,.cp-hero,.lcard,.shared-post-card,.grid-tile,.story,.mention,.m-quote,.pres-pill,.draft-tag,
+  .sub-panel,.d-sec,.cmt,.react-row button,.lp,.udot,.req-cnt,.plus,.nav-arw,.pop-tray,.jump-btn,input,textarea,select){
+  background-image:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,0) 46%,rgba(255,255,255,.05)),radial-gradient(120% 90% at 85% 125%,rgba(170,120,255,.2),transparent 62%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -7px 12px -7px rgba(255,255,255,.26),inset 0 0 0 1px var(--edge),0 8px 18px -12px rgba(70,40,170,.4);
+  backdrop-filter:url(#lq-warp-s) saturate(1.45);-webkit-backdrop-filter:url(#lq-warp-s) saturate(1.45);
+  transition:transform .55s var(--liquid),box-shadow .35s var(--ease),background-color .3s,filter .3s;
+}
+/* messages + buttons + toggles: same liquid body */
+.b,.b.me,.btn,.send-arw,.dock [data-tip],.dock-cap{backdrop-filter:url(#lq-warp-s) saturate(1.4);-webkit-backdrop-filter:url(#lq-warp-s) saturate(1.4)}
+.toggle-row input[type=checkbox]{backdrop-filter:url(#lq-warp-s);box-shadow:inset 0 0 0 1px var(--edge),inset 0 2px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.toggle-row input[type=checkbox]:checked{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 0 16px -2px #34c759}
+
+/* hover = rises & wobbles like a drop */
+:is(.btn,.fchip,.qp-chip,.chip,.qc-chip,.icon-btn,.new-circ,.attach,.menu-item,.urow,.ptabs button,.tabs button,.cp-tabs button,
+  .inbox-tabs button,.seg-type button,.toggle-row,.palette-row,.grad-chip,.track-card,.pl-card,.cp-act,.act-row,.srch-hit,
+  .m-res-row,.cp-link,.qi,.lcard,.story,.rpill,.send-arw,.in-ic):hover{animation:lqWobble .85s var(--liquid)}
+@keyframes lqWobble{0%{transform:scale(1)}30%{transform:scale(1.06,.95) translateY(-2px)}60%{transform:scale(.98,1.04) translateY(-3px)}100%{transform:scale(1.02) translateY(-2px)}}
+.post,.comm-card,.rail-card,.prof-card,.stories,.composer{transition:transform .7s var(--liquid),box-shadow .5s}
+.post:hover,.comm-card:hover,.rail-card:hover{transform:translateY(-3px) scale(1.004)}
+
+/* pressed = squishes */
+:is(.btn,.fchip,.qp-chip,.chip,.qc-chip,.icon-btn,.new-circ,.attach,.menu-item,.urow,.ptabs button,.tabs button,.cp-tabs button,
+  .inbox-tabs button,.seg-type button,.toggle-row,.grad-chip,.cp-act,.act-row,.m-res-row,.story,.rpill,.send-arw,.in-ic,.grid-tile):active{
+  animation:none;transform:scale(.93,.88);transition:transform .15s var(--ease)}
+
+/* focus = glowing liquid halo */
+:is(input,textarea,select,.in-wrap):focus,.in-wrap:focus-within{
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.7),0 0 0 6px color-mix(in srgb,var(--blue) 18%,transparent),0 0 26px -2px color-mix(in srgb,var(--blue) 55%,transparent);
+  animation:lqFocus .6s var(--liquid)}
+@keyframes lqFocus{0%{transform:scale(.985)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+:is(button,a):focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 45%,transparent),0 0 22px -2px var(--blue)}
+
+/* ============ Homepage 3-column ============ */
+.center:not(.one-col){width:min(1240px,96vw);grid-template-columns:250px minmax(0,600px) 300px}
+#rail-l{position:sticky;top:64px}
+@media(max-width:1100px){.center:not(.one-col){grid-template-columns:minmax(0,640px) 300px}#rail-l{display:none}}
+@media(max-width:900px){.center:not(.one-col){grid-template-columns:minmax(0,1fr)}}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-grid .qc-chip{justify-content:center}
+
+/* ============ Profile: cinematic, compact, 3-column ============ */
+.center.is-profile{width:min(1280px,96vw)}
+.prof-layout{display:grid;grid-template-columns:240px minmax(0,1fr) 260px;gap:16px;align-items:start}
+.side-col{position:sticky;top:64px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.prof-wrap{gap:10px;min-width:0}
+.p-banner{height:240px;border-radius:26px 26px 0 0}
+.p-banner::after{background:linear-gradient(180deg,rgba(0,0,20,.25),transparent 25%,transparent 45%,rgba(10,0,40,.55))}
+.phead{padding:0 22px 12px;column-gap:18px}
+.p-av-col{margin-top:-62px;gap:6px}
+.prof-card .ring.lg{width:120px;height:120px}
+.pbody{padding-top:8px;gap:6px}
+.pstat{padding:5px 16px}
+.pbio{font-size:.86rem;line-height:1.35}
+.ptabs{padding:3px}.ptabs button{padding:6px 14px}
+.grid{gap:8px}
+@media(max-width:1100px){.prof-layout{grid-template-columns:minmax(0,1fr)}.side-col{display:none}}
+@media(max-width:767px){.p-banner{height:160px}.p-av-col{margin-top:-48px}.prof-card .ring.lg{width:96px;height:96px}}
+@media(prefers-reduced-motion:reduce){#liquid-bg i{animation:none!important}}
 </style>
 </head>
 <body>
+<div id="liquid-bg"><div class="blobs"><i></i><i></i><i></i><i></i><i></i></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="goo"><feGaussianBlur stdDeviation="38"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter>
+  <filter id="lq-warp" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".008 .012" numOctaves="2" seed="4" result="n">
+      <animate attributeName="baseFrequency" dur="16s" values=".008 .012;.013 .007;.008 .012" repeatCount="indefinite"/></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="lq-warp-s" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".02 .03" numOctaves="1" seed="9" result="n">
+      <animate attributeName="baseFrequency" dur="11s" values=".02 .03;.03 .018;.02 .03" repeatCount="indefinite"/></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
 
 <svg id="lens-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg>
 
@@ -740,6 +842,7 @@ dialog h2{margin:0;font-size:1.05rem;text-align:center}
   <div id="laudio" hidden></div>
 
   <div class="center" id="center-wrap">
+    <aside class="rail" id="rail-l" hidden></aside>
     <section id="view"></section>
     <aside class="rail" id="rail" hidden></aside>
   </div>
@@ -1068,6 +1171,7 @@ async function route() {
   cw.classList.toggle("is-dm", isDm);
   cw.classList.toggle("is-profile", page === "u");
   $("rail").hidden = true; $("rail").innerHTML = "";
+  $("rail-l").hidden = true; $("rail-l").innerHTML = "";
   $("dock").classList.remove("shrunk");
   v.innerHTML = '<p class="empty">Loading...</p>';
   try {
@@ -1239,6 +1343,43 @@ function gridHTML(ps) {
   </button>`).join("")}</div>`;
 }
 
+/* ---------- side widgets ---------- */
+const hashtags = (posts) => {
+  const c = {};
+  posts.forEach((p) => (p.caption || "").match(/#\w+/g)?.forEach((t) => { t = t.toLowerCase(); c[t] = (c[t] || 0) + 1; }));
+  const t = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return t.length ? t : [["#zapp", 0], ["#music", 0], ["#photography", 0], ["#study", 0]];
+};
+const wTrending = (posts) => `<section class="rail-card glass"><div class="rc-h"><b>🔥 Trending Topics</b></div>
+  ${hashtags(posts).map(([t, n]) => `<a class="urow" href="#/explore"><b class="grow">${esc(t)}</b><span class="muted-s">${n ? n + " posts" : "new"}</span></a>`).join("")}</section>`;
+const wQuick = () => `<section class="rail-card glass"><div class="rc-h"><b>⚡ Quick Actions</b></div><div class="quick-grid">
+  <button type="button" class="qc-chip" data-qa="post">📷 New post</button>
+  <button type="button" class="qc-chip" data-qa="story">✨ Story</button>
+  <a class="qc-chip" href="#/messages">💬 Chats</a><a class="qc-chip" href="#/music">🎵 Music</a>
+  <a class="qc-chip" href="#/communities">👥 Groups</a><a class="qc-chip" href="#/explore">🧭 Explore</a></div></section>`;
+async function wOnline() {
+  await loadUsers(mine.following || []);
+  const l = (mine.following || []).map((id) => ucache[id]).filter(Boolean);
+  const on = l.filter((u) => presenceInfo(u.uid).state === "on");
+  const show = (on.length ? on : l).slice(0, 6);
+  return `<section class="rail-card glass"><div class="rc-h"><b>🟢 Online Friends</b><span class="muted-s">${on.length} online</span></div>
+    ${show.length ? show.map((u) => `<a class="urow" href="#/messages/${chatId(me.uid, u.uid)}/${encodeURIComponent(u.username)}">${ring(u.username, "sm", u.avatar)}<div class="grow"><b>${esc(u.username)}</b><div class="muted-s">${esc(presenceInfo(u.uid).text || "Tap to chat")}</div></div></a>`).join("") : '<p class="muted-s">Follow people to see them here.</p>'}</section>`;
+}
+const wAbout = (u) => `<section class="rail-card glass"><div class="rc-h"><b>About Me</b></div>
+  <p class="pbio">${esc(u.bio || "No bio yet.")}</p>
+  <div class="muted-s">Joined ${u.createdAt?.seconds ? new Date(u.createdAt.seconds * 1000).toLocaleDateString([], { month: "short", year: "numeric" }) : "recently"}</div>
+  ${/^https?:\/\//.test(u.website || "") ? `<a class="blue" href="${esc(u.website)}" target="_blank" rel="noopener" style="font-size:.84rem">${esc(u.website.replace(/^https?:\/\//, ""))}</a>` : ""}</section>`;
+async function wComms(u) {
+  const l = (await fetchCommunities()).filter((c) => (c.members || []).includes(u.uid)).slice(0, 4);
+  return `<section class="rail-card glass"><div class="rc-h"><b>Communities</b><a class="link-btn blue" href="#/communities">See all</a></div>
+    ${l.length ? l.map((c) => `<a class="urow" href="#/communities/${esc(c.id)}">${ring(c.name, "sm", c.banner)}<div class="grow"><b>${esc(c.name)}</b><div class="muted-s">${(c.members || []).length} members</div></div></a>`).join("") : '<p class="muted-s">Not in any community yet.</p>'}</section>`;
+}
+const wNow = (u) => {
+  const t = (u.uid === me.uid && hubCurrent) || u.featuredTrack;
+  return `<section class="rail-card glass"><div class="rc-h"><b>🎵 Now Playing</b></div>
+    ${t ? `<div class="track-card">${okSrc(t.art) ? `<img src="${esc(okSrc(t.art))}" alt="">` : ""}<div class="grow"><b class="sub-line">${esc(t.title || "")}</b></div></div>` : '<p class="muted-s">Nothing playing.</p>'}</section>`;
+};
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-qa]"); if (b) openCreate(b.dataset.qa); });
 let currentFeedPosts = [];
 async function home(v) {
   const ids = [me.uid, ...mine.following].slice(0, 30), day = Date.now() / 1000 - 86400;
@@ -1277,6 +1418,8 @@ async function home(v) {
   $("qc-story").onclick = () => openCreate("story");
 
   const myPosts = posts.filter((p) => p.uid === me.uid).length;
+  $("rail-l").hidden = false;
+$("rail-l").innerHTML = (await wOnline()) + wQuick() + wTrending(posts);
   $("rail").hidden = false;
   $("rail").innerHTML = `
     <section class="rail-card rc-me glass">
@@ -1337,6 +1480,7 @@ async function profile(v, name) {
     }
   }
   const likedList = ps.filter((x) => (x.likes || []).includes(me.uid));
+  const L1 = (await wOnline()) + wQuick() + wTrending(ps), R1 = wAbout(u) + (await wComms(u)) + wNow(u);
   let ptab = "posts", activeGridList = ps;
   const bannerSrc = okSrc(u.banner);
   const statusText = (u.status || "").trim();
@@ -1355,7 +1499,7 @@ async function profile(v, name) {
     });
   };
 
-  v.innerHTML = `<div class="prof-wrap">
+  v.innerHTML = `<div class="prof-layout"><aside class="side-col">${L1}</aside><div class="prof-wrap">
     <section class="prof-card glass">
       <div class="p-banner">${bannerSrc ? `<img src="${esc(bannerSrc)}" alt="">` : ""}</div>
       <div class="phead">
@@ -1392,7 +1536,7 @@ async function profile(v, name) {
       ${self ? '<button type="button" data-ptab="saved">Saved</button><button type="button" data-ptab="likes">Activity</button><button type="button" data-ptab="archive">Archive</button>' : ""}
     </div>
     <div id="p-grid-slot"></div>
-  </div>`;
+  </div><aside class="side-col">${R1}</aside></div>`;
 
   renderProfBody();
   const openConnList = async (title, uids) => {
@@ -3125,21 +3269,7 @@ moveLens();
 document.fonts?.ready.then(moveLens);
 addEventListener("resize", moveLens);
 
-/* soft specular light that follows the pointer across a surface (no ripples) */
-(function liquidLight() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let raf = 0;
-  document.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      const g = e.target.closest?.(".glass"); if (!g) return;
-      const r = g.getBoundingClientRect();
-      g.style.setProperty("--mx", (e.clientX - r.left) + "px");
-      g.style.setProperty("--my", (e.clientY - r.top) + "px");
-    });
-  }, { passive: true });
-})();
+
 </script>
 </body>
 </html>
