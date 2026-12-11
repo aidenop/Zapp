@@ -104,7 +104,9 @@ select option{background:var(--bg);color:var(--fg)}
 .av{border-radius:50%;background:linear-gradient(135deg,#7a5cff,#0095f6);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;object-fit:cover}
 .av{width:56px;height:56px;font-size:1.3rem}.ring .av{width:100%;height:100%}.sm .av{width:34px;height:34px;font-size:.85rem}
 .ring{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;padding:2.5px;flex:none}
-.ring.has-ring{background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);box-shadow:0 0 20px rgba(214,41,118,.3)}
+.ring.has-ring{box-shadow:0 0 20px rgba(214,41,118,.3)}
+.ring.has-ring::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);animation:ringSpin 9s linear infinite}
+.ring>.av{position:relative;z-index:1;filter:none;mix-blend-mode:normal;backdrop-filter:none;-webkit-backdrop-filter:none}
 .ring.sm{width:40px;height:40px;padding:2px}.ring.md{width:60px;height:60px;padding:2.5px}.ring.lg{width:104px;height:104px;padding:3.5px}
 .ring .av{box-shadow:0 0 0 1.5px var(--edge)}
 .ring.has-ring .av{box-shadow:0 0 0 2.5px var(--bg)}
@@ -216,9 +218,6 @@ select option{background:var(--bg);color:var(--fg)}
 .p-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 34%,transparent 62%,rgba(0,10,40,.2))}
 .phead{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;padding:0 22px 16px;align-items:start}
 .p-av-col{margin-top:-46px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;z-index:3}
-.prof-card .ring.lg{width:96px;height:96px}
-.prof-card .ring.lg:not(.has-ring){padding:4px;box-shadow:0 14px 30px -8px rgba(0,0,0,.45),inset 0 0 0 1.5px var(--rim-s)}
-.prof-card .ring.lg:not(.has-ring) .av{box-shadow:none}
 .status-pill{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:600;background:var(--glass-deep);box-shadow:inset 0 1px 0 var(--rim-s),inset 0 0 0 1px var(--edge)}
 .pbody{padding-top:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
 .prow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
@@ -313,12 +312,8 @@ button.pstat:hover b{text-decoration:underline}
 .pl-card{padding:12px 14px;border-radius:18px;background:var(--recess);box-shadow:inset 0 0 0 1px var(--edge);display:flex;flex-direction:column;gap:6px}
 
 /* Messages */
-.center.is-dm{width:100vw;max-width:100vw;height:calc(100vh - 54px);height:calc(100dvh - 54px);padding:0 10px;gap:10px}
-.center.is-dm #view.wide{height:100%;padding-bottom:0}
 .dm{display:grid;grid-template-columns:300px 1fr;gap:10px;height:100%;position:relative}
 .dm.open:not(.info-off){grid-template-columns:300px 1fr 320px}
-.center.is-dm .dm>.glass{border-radius:24px 24px 0 0}
-.center.is-dm .msgs{padding-bottom:90px}
 #view>.dm{animation:none}
 #view>.dm.unlock{animation:unlock .5s var(--ease) both}
 @keyframes unlock{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
@@ -567,7 +562,6 @@ dialog h2{margin:0;font-size:1.05rem;text-align:center}
   .top-hdr{justify-content:center;padding:8px 12px 0}
   .center{width:96vw;padding-top:4px}
   .center.is-profile{padding-top:0}
-  .center.is-dm{width:100vw;padding:0 6px}
   .dm,.dm.open:not(.info-off){grid-template-columns:1fr}
   .dm.open .dm-list,.dm:not(.open) .dm-thread{display:none}
   .back{display:grid}
@@ -614,7 +608,7 @@ body::before{display:none}
 /* liquid on EVERY small element */
 :is(.btn.gray,.fchip,.qp-chip,.chip,.comm-badge,.rpill,.status-pill,.qc-chip,.icon-btn,.new-circ,.attach,.in-ic,
   .menu-item,.urow,.th-pin-btn,.ptabs button,.tabs button,.cp-tabs button,.inbox-tabs button,.seg-type,.seg-type button,
-  .toggle-row,.palette-row,.grad-chip,.track-card,.pl-card,.glass-sub,.cp-card,.cp-act,.act-row,.srch-hit,.date-sep,.pstats,
+  .toggle-row,.palette-row,.grad-chip,.track-card,.pl-card,.glass-sub,.cp-card,.cp-act,.act-row,.srch-hit,.date-sep,
   .rc-stats div,.cp-tiles div,.m-res-row,.bcast-item,.greel-card,.pick-zone,.in-wrap,.cp-link,.qi,.m-acts,.pin-bar,.ctx-bar,
   .att-prev,.req-bar,.comm-ban,.cp-hero,.lcard,.shared-post-card,.grid-tile,.story,.mention,.m-quote,.pres-pill,.draft-tag,
   .sub-panel,.d-sec,.cmt,.react-row button,.lp,.udot,.req-cnt,.plus,.nav-arw,.pop-tray,.jump-btn,input,textarea,select){
@@ -656,23 +650,6 @@ body::before{display:none}
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .quick-grid .qc-chip{justify-content:center}
 
-/* ============ Profile: cinematic, compact, 3-column ============ */
-.center.is-profile{width:min(1280px,96vw)}
-.prof-layout{display:grid;grid-template-columns:240px minmax(0,1fr) 260px;gap:16px;align-items:start}
-.side-col{position:sticky;top:64px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.prof-wrap{gap:10px;min-width:0}
-.p-banner{height:240px;border-radius:26px 26px 0 0}
-.p-banner::after{background:linear-gradient(180deg,rgba(0,0,20,.25),transparent 25%,transparent 45%,rgba(10,0,40,.55))}
-.phead{padding:0 22px 12px;column-gap:18px}
-.p-av-col{margin-top:-62px;gap:6px}
-.prof-card .ring.lg{width:120px;height:120px}
-.pbody{padding-top:8px;gap:6px}
-.pstat{padding:5px 16px}
-.pbio{font-size:.86rem;line-height:1.35}
-.ptabs{padding:3px}.ptabs button{padding:6px 14px}
-.grid{gap:8px}
-@media(max-width:1100px){.prof-layout{grid-template-columns:minmax(0,1fr)}.side-col{display:none}}
-@media(max-width:767px){.p-banner{height:160px}.p-av-col{margin-top:-48px}.prof-card .ring.lg{width:96px;height:96px}}
 @media(prefers-reduced-motion:reduce){#liquid-bg i{animation:none!important}}
 
 /* ================= v3: header, profile redesign, messaging fix, refinements ================= */
@@ -682,20 +659,9 @@ body::before{display:none}
 .hacts{display:flex;gap:10px;align-items:center;margin-left:auto}
 .hbtn.glass{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 .hbtn .av{width:34px;height:34px;font-size:.9rem}
-#notif{top:72px;bottom:auto;right:16px;left:auto!important}
 .rail,#rail-l,.side-col{top:76px}
 @media(max-width:767px){.top-hdr{justify-content:flex-start;gap:8px;padding:8px 10px 0}.wm{font-size:1.6rem;padding:4px 10px 6px}.hsearch.glass{padding:0 12px}.hsearch span,.hide-m{display:none}.hbtn.glass{width:40px;height:40px}}
 
-/* profile */
-.p-banner{height:260px}
-.cover-btn{position:absolute;right:16px;top:14px;z-index:3}
-.phead{padding:0 22px 10px}
-.pstats-wide{display:grid;grid-template-columns:repeat(3,1fr);width:auto;max-width:none;margin:2px 18px 16px;border-radius:18px}
-.pstats-wide .pstat{padding:11px 8px;font-size:.78rem}
-.pstats-wide .pstat b{font-size:1.15rem}
-.p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.8rem;color:var(--mute)}
-.p-dot{position:absolute;left:92px;bottom:6px;width:18px;height:18px;border-radius:50%;border:3px solid var(--bg);background:#3ddc84;box-shadow:0 0 12px rgba(61,220,132,.85);z-index:4}
-.ptabs{width:100%;padding:5px;border-radius:999px}
 .ptabs button{flex:1;padding:9px 10px}
 .ptabs button.on{background-image:linear-gradient(135deg,color-mix(in srgb,#7a5cff 85%,transparent),color-mix(in srgb,var(--blue) 75%,transparent));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 20px -4px var(--blue)}
 .prof-feed{display:flex;flex-direction:column;gap:18px}
@@ -709,21 +675,9 @@ body::before{display:none}
 .np-ctl{display:flex;gap:6px;margin-top:4px}
 .np-ctl button{font-size:1rem;padding:4px 9px;border-radius:12px}
 
-/* messaging: composer never covered by dock / popups */
-.center.is-dm{height:calc(100vh - 64px - 96px);height:calc(100dvh - 64px - 96px);padding:0 10px}
-.center.is-dm .dm>.glass{border-radius:24px}
-.center.is-dm .msgs{padding-bottom:12px}
-#chats{padding-bottom:12px}
-.th-body,.th-main{min-height:0}
-.msgs{min-height:0;overflow-y:auto}
-#send,.ctx-bar,.att-prev,.req-bar,.typing{flex:none}
-.pop-tray{position:static;left:auto;right:auto;bottom:auto;margin:0 14px 6px;flex:none;max-height:140px}
-.jump-btn{bottom:92px}
-@media(max-width:767px){.center.is-dm{height:calc(100vh - 64px - 74px);height:calc(100dvh - 64px - 74px)}}
-
 /* ---- refinements: stories, feed, grid, cards, music, DM, viewer, controls ---- */
-:is(.story .ring,.plus,.actions button,.post header,.cmt,.post>p,.pstat,.viewer-media,.viewer-cmts,.viewer-hdr,.viewer-side,.lc-body,.dm-h,.th-h,.m-acts button,
-  .nav-arw,.udot,.req-cnt,.qa-row,.qa-ic,.np-art,.np-ctl button,.cover-btn,.grid-ov,.tag,.p-meta .status-pill,.th-wrap,.dock .lbl){
+:is(.plus,.actions button,.post header,.cmt,.post>p,.viewer-media,.viewer-cmts,.viewer-hdr,.viewer-side,.lc-body,.dm-h,.th-h,.m-acts button,
+  .nav-arw,.udot,.req-cnt,.qa-row,.qa-ic,.np-art,.np-ctl button,.cover-btn,.grid-ov,.tag,.p-meta .status-pill,.th-wrap){
   background-image:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 46%,rgba(255,255,255,.05)),radial-gradient(120% 90% at 85% 125%,rgba(170,120,255,.22),transparent 62%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -7px 12px -7px rgba(255,255,255,.28),inset 0 0 0 1px var(--edge),0 8px 18px -12px rgba(70,40,170,.4);
   backdrop-filter:url(#lq-warp-s) saturate(1.45);-webkit-backdrop-filter:url(#lq-warp-s) saturate(1.45);
@@ -734,12 +688,9 @@ body::before{display:none}
 .cmt{margin:8px 12px 0;border-radius:18px;border-top:0;padding:6px 12px}
 .plus{backdrop-filter:none;box-shadow:0 0 0 2.5px var(--bg),0 0 14px var(--blue),inset 0 1px 0 rgba(255,255,255,.7)}
 .ring{transition:transform .55s var(--liquid)}
-.ring::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.38),transparent 42%)}
 .ring:hover{transform:scale(1.07) rotate(-4deg)}
-.ring.has-ring{animation:ringSpin 9s linear infinite}
 @keyframes ringSpin{to{filter:hue-rotate(360deg)}}
 .grid-tile{border-radius:20px;transition:transform .6s var(--liquid),border-radius .7s var(--liquid),box-shadow .4s}
-.grid-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.3),transparent 38%,transparent 62%,rgba(150,110,255,.28));mix-blend-mode:screen}
 .grid-tile:hover{border-radius:32px;box-shadow:inset 0 0 0 1px var(--edge),0 18px 32px -12px rgba(120,80,255,.55)}
 .grid-ov{background-color:rgba(0,10,40,.3)}
 .udot,.req-cnt{animation:udotPulse 2s ease-in-out infinite}
@@ -750,28 +701,68 @@ body::before{display:none}
 :is(.actions button,.pstat,.qa-row,.ptabs button,.hbtn,.hsearch,.cmt input):focus-visible,.cmt:focus-within{box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 5px color-mix(in srgb,var(--blue) 20%,transparent),0 0 24px -2px var(--blue);outline:none}
 select option{background-image:linear-gradient(160deg,rgba(255,255,255,.2),transparent)}
 
-/* ===== v4: real messaging height fix + cinematic wide profile ===== */
-body.in-dm{overflow:hidden}
-body.in-dm #dock{display:none}
-.center.is-dm{display:block;height:calc(100vh - 64px - 12px);height:calc(100dvh - 64px - 12px);padding:0 10px 10px}
-.center.is-dm #view{height:100%}
-.center.is-dm .dm{height:100%;grid-template-rows:minmax(0,1fr)}
-.center.is-dm .dm>.glass{min-height:0}
-.jump-btn{bottom:84px}
-@media(max-width:767px){.center.is-dm{height:calc(100vh - 64px - 8px);height:calc(100dvh - 64px - 8px);padding:0 6px 6px}}
+/* ===== v5: single source of truth for notifications, messaging and profile ===== */
 
-.center.is-profile{width:min(1600px,98vw)}
-.prof-layout{grid-template-columns:290px minmax(0,1fr) 310px;gap:20px}
-.p-banner{height:300px}
-.p-banner::after{background:linear-gradient(180deg,rgba(0,0,30,.3),transparent 28%,transparent 50%,rgba(24,12,70,.75) 100%)}
-.phead{padding:0 26px 8px;column-gap:24px}
-.p-av-col{margin-top:-76px}
-.prof-card .ring.lg{width:152px;height:152px;padding:4px}
-.p-dot{left:116px;bottom:12px}
-.pid h2{font-size:1.5rem}
+/* --- Notification dropdown: fixed to the clicked button by JS (positionDropdown) --- */
+#notif{top:0;left:0;right:auto;bottom:auto;width:min(380px,calc(100vw - 20px));max-height:min(520px,calc(100dvh - 90px));padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;
+  background-color:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
+#notif h3{margin:0;padding:14px 18px 10px;font-size:1rem;flex:none;border-bottom:1px solid var(--line)}
+#notif-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px;display:flex;flex-direction:column;gap:2px}
+#notif .empty{padding:28px 16px}
+.n-row{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:16px;color:inherit;transition:background .25s}
+.n-row:hover{background:var(--hi)}
+.n-av{position:relative;flex:none;display:block}
+.n-badge{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.58rem;font-style:normal;background:var(--bg);box-shadow:0 0 0 1px var(--edge)}
+.n-txt{flex:1;min-width:0;font-size:.88rem;line-height:1.35;overflow-wrap:anywhere}
+.n-time{flex:none;font-size:.76rem;color:var(--mute)}
+
+/* --- Messaging: one fixed region under the header; list / thread / drawer are flex columns that scroll on their own --- */
+body.in-dm{overflow:hidden}
+.center.is-dm{position:fixed;top:64px;left:0;right:0;bottom:0;width:auto;max-width:none;height:auto;margin:0;padding:0 12px 12px;display:block}
+.center.is-dm #view{height:100%;display:block}
+.dm{grid-template-rows:minmax(0,1fr);min-height:0}
+.dm>.glass{min-width:0;border-radius:24px}
+#chats{flex:1 1 0;min-height:0;overflow-y:auto;padding:6px 10px 12px}
+.th-body,.th-main{min-height:0}
+.msgs-wrap{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.msgs{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px}
+.net-banner,.th-h,.pin-bar,.lpill,.typing,.ctx-bar,.att-prev,.req-bar,#send{flex:none}
+.pop-tray{position:static;flex:none;margin:0 14px 8px;max-height:min(180px,28dvh);overflow-y:auto}
+.jump-btn{position:absolute;right:18px;bottom:12px}
+@media(max-width:767px){.center.is-dm{padding:0 6px 6px}}
+
+/* --- Profile --- */
+.center.is-profile{width:min(1680px,98vw);padding-top:0}
+.prof-layout{display:grid;grid-template-columns:minmax(240px,290px) minmax(0,1fr) minmax(260px,320px);gap:20px;align-items:start}
+.side-col{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.prof-wrap{display:flex;flex-direction:column;gap:14px;min-width:0}
+.prof-card{--av:clamp(112px,10.5vw,168px);padding:0;border-radius:30px}
+.p-banner{position:relative;height:clamp(170px,16vw,250px);overflow:hidden;background:linear-gradient(125deg,rgba(122,92,255,.55),rgba(0,149,246,.4) 60%,rgba(214,41,118,.4))}
+.p-banner img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.p-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,30,.28),transparent 30%,transparent 52%,rgba(24,12,70,.7))}
+.cover-btn{position:absolute;right:16px;top:14px;z-index:3}
+.phead{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(14px,2vw,26px);align-items:start;padding:0 clamp(14px,2vw,28px)}
+.p-av-col{position:relative;z-index:3;display:block;width:var(--av);margin-top:calc(var(--av) / -2)}
+.prof-card .ring.lg{width:var(--av);height:var(--av);padding:4px}
+.prof-card .ring.lg:not(.has-ring){background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(139,92,246,.95) 50%,rgba(59,130,246,.95));box-shadow:0 0 0 1px rgba(255,255,255,.3),0 18px 44px -12px rgba(110,70,255,.65)}
+.prof-card .ring.lg .av{box-shadow:0 0 0 3px var(--bg)}
+.prof-card .ring.lg:not(.has-ring) .av{box-shadow:none}
+.p-dot{position:absolute;right:calc(var(--av) * .07);bottom:calc(var(--av) * .09);width:20px;height:20px;border-radius:50%;border:3px solid var(--bg);background:#3ddc84;box-shadow:0 0 12px rgba(61,220,132,.85);z-index:4}
+.pbody{min-width:0;padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.pid h2{margin:0;font-size:clamp(1.3rem,1.9vw,1.75rem);font-weight:700;line-height:1.2}
 .vbadge{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;border-radius:50%;background:var(--blue);color:#fff;font-size:.65rem;vertical-align:middle;box-shadow:0 0 12px var(--blue)}
-@media(max-width:1100px){.prof-layout{grid-template-columns:minmax(0,1fr)}.side-col{display:flex;position:static}.prof-layout>.side-col:first-child{order:3}.prof-layout>.prof-wrap{order:1}.prof-layout>.side-col:last-child{order:2}}
-@media(max-width:767px){.p-banner{height:170px}.p-av-col{margin-top:-52px}.prof-card .ring.lg{width:104px;height:104px}.p-dot{left:76px;bottom:6px}.phead{grid-template-columns:auto 1fr;padding:0 14px 8px;column-gap:12px;justify-items:start;text-align:left}.pbody{align-items:flex-start}.prow{justify-content:flex-start}.pid h2{font-size:1.15rem}.pstats-wide{margin:2px 10px 12px}}
+.pacts{flex:none}
+.new-circ{width:38px;height:38px;font-size:1.15rem}
+.pbio{margin:0;font-size:.92rem;line-height:1.45;white-space:pre-line}
+.p-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.82rem;color:var(--mute)}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);width:auto;max-width:none;margin:6px clamp(14px,2vw,28px) 18px;border-radius:20px;overflow:hidden;background:var(--recess);box-shadow:inset 0 0 0 1px var(--edge)}
+.pstat{padding:12px 8px;text-align:center;font-size:.8rem;color:var(--mute);background:none}
+.pstat b{display:block;font-size:1.3rem;color:var(--fg)}
+.pstat+.pstat{box-shadow:inset 1px 0 0 var(--line)}
+.ptabs{width:100%;padding:5px;border-radius:999px}
+@media(max-width:1100px){.prof-layout{grid-template-columns:minmax(0,1fr)}.side-col{position:static}.prof-layout>.side-col:first-child{order:3}.prof-layout>.prof-wrap{order:1}.prof-layout>.side-col:last-child{order:2}}
+@media(max-width:767px){.prof-card{--av:96px;border-radius:24px}.p-banner{height:150px}.phead{grid-template-columns:auto minmax(0,1fr);column-gap:12px;padding:0 14px;justify-items:start;text-align:left}.pbody{align-items:flex-start;padding-top:10px}.prow{justify-content:flex-start}.pid h2{font-size:1.15rem}.pstats{margin:4px 10px 12px}.pstat b{font-size:1.1rem}.p-dot{width:16px;height:16px}}
 </style>
 </head>
 <body>
@@ -836,7 +827,7 @@ body.in-dm #dock{display:none}
     <button id="b-more" data-pop="more" data-tip="More" aria-label="More"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">More</span></button>
   </nav>
 
-  <div id="notif" class="fly glass" hidden><h3>Notifications</h3><div id="notif-body"></div></div>
+  <div id="notif" class="fly glass" role="dialog" aria-label="Notifications" hidden><h3>Notifications</h3><div id="notif-body"></div></div>
   <div id="more" class="fly glass" hidden></div>
 
   <dialog id="search" class="glass">
@@ -1276,6 +1267,7 @@ async function route() {
   cw.classList.toggle("one-col", wide);
   cw.classList.toggle("is-dm", isDm);
   document.body.classList.toggle("in-dm", isDm);
+  $("dock").hidden = isDm; if (!isDm) moveLens();
   cw.classList.toggle("is-profile", page === "u");
   $("rail").hidden = true; $("rail").innerHTML = "";
   $("rail-l").hidden = true; $("rail-l").innerHTML = "";
@@ -2190,13 +2182,15 @@ function messages(v, cid, peerName, unlock) {
           </header>
           <div id="pin-bar" class="pin-bar" hidden></div>
           <div id="lpill" class="glass lpill" hidden></div>
-          <div class="msgs" id="msgs"></div>
-          <button type="button" class="jump-btn" id="jump-btn" hidden title="Jump to latest">↓</button>
+          <div class="msgs-wrap">
+            <div class="msgs" id="msgs"></div>
+            <button type="button" class="jump-btn" id="jump-btn" hidden title="Jump to latest">↓</button>
+          </div>
           <div class="typing" id="typing"></div>
-          <div id="pop-tray" class="pop-tray" hidden></div>
           <div id="ctx-bar" class="ctx-bar" hidden></div>
           <div id="att-prev" class="att-prev" hidden></div>
           <div id="req-bar" class="req-bar" hidden></div>
+          <div id="pop-tray" class="pop-tray" hidden></div>
           <form id="send">
             <label class="attach" title="Photo or GIF">${IC.attach}<input id="mfile" type="file" accept="image/*,.gif" hidden></label>
             <div class="in-wrap">
@@ -3154,19 +3148,59 @@ $("b-search").onclick = async () => {
   $("panel-q").oninput = (e) => drawU(e.target.value.trim().toLowerCase());
 };
 
-$("b-notif").onclick = async () => {
-  if (pop === "notif") { closePop(); return; }
-  closePop(); pop = "notif"; syncDock();
-  positionFly($("notif"), $("b-notif"));
-  const snap = await getDocs(query(collection(db, NOTIFS), where("to", "==", me.uid), limit(20)));
-  const ns = rows(snap).sort(byNew);
-  $("notif-body").innerHTML = ns.length ? ns.map((n) => `<div class="urow"><div class="grow"><b>@${esc(n.fromName || "someone")}</b> ${n.type === "like" ? "liked your post" : n.type === "comment" ? "commented on your post" : "followed you"}</div><span class="muted-s">${ago(n.createdAt)}</span></div>`).join("") : '<p class="empty">No notifications yet.</p>';
+/* Notification dropdown: anchored to whichever button opened it (header bell -> opens below it, dock heart -> opens above it) */
+let notifAnchor = null;
+function positionDropdown(el, anchor) {
+  const m = 10, gap = 10, r = anchor.getBoundingClientRect();
+  el.hidden = false;
+  const w = el.offsetWidth;
+  el.style.left = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2)) + "px";
+  if (anchor.closest("#dock")) {
+    el.style.top = "auto";
+    el.style.bottom = innerHeight - r.top + gap + "px";
+    el.style.maxHeight = Math.min(520, Math.max(160, r.top - gap - m)) + "px";
+  } else {
+    el.style.bottom = "auto";
+    el.style.top = r.bottom + gap + "px";
+    el.style.maxHeight = Math.min(520, Math.max(160, innerHeight - r.bottom - gap - m)) + "px";
+  }
+}
+addEventListener("resize", () => {
+  if (pop === "notif" && notifAnchor?.isConnected && !$("notif").hidden) positionDropdown($("notif"), notifAnchor);
+});
+
+const NOTIF_TXT = { like: "liked your post", comment: "commented on your post", follow: "followed you" };
+const NOTIF_IC = { like: "❤️", comment: "💬", follow: "👤" };
+const notifRow = (n) => {
+  const u = ucache[n.from] || {}, name = u.username || n.fromName || "someone", t = NOTIF_TXT[n.type] ? n.type : "follow";
+  const inner = `<span class="n-av">${ring(name, "sm", u.avatar)}<i class="n-badge">${NOTIF_IC[t]}</i></span><span class="n-txt"><b>@${esc(name)}</b> ${NOTIF_TXT[t]}</span><span class="n-time">${ago(n.createdAt)}</span>`;
+  return name === "someone" ? `<div class="n-row">${inner}</div>` : `<a class="n-row" href="#/u/${esc(name)}">${inner}</a>`;
 };
+$("notif-body").onclick = (e) => { if (e.target.closest("a")) closePop(); };
+
+async function toggleNotif(anchor) {
+  if (pop === "notif") { closePop(); return; }
+  closePop(); pop = "notif"; notifAnchor = anchor; syncDock();
+  const box = $("notif-body");
+  box.innerHTML = '<p class="empty">Loading...</p>';
+  positionDropdown($("notif"), anchor);
+  try {
+    const snap = await getDocs(query(collection(db, NOTIFS), where("to", "==", me.uid), limit(20)));
+    const ns = rows(snap).sort(byNew);
+    await loadUsers(ns.map((n) => n.from)).catch(() => {});
+    if (pop !== "notif") return;
+    box.innerHTML = ns.length ? ns.map(notifRow).join("") : '<p class="empty">No notifications yet.</p>';
+  } catch {
+    if (pop === "notif") box.innerHTML = '<p class="empty">Could not load notifications.</p>';
+  }
+  if (pop === "notif") positionDropdown($("notif"), anchor);
+}
+$("b-notif").onclick = () => toggleNotif($("b-notif"));
+$("h-notif").onclick = () => toggleNotif($("h-notif"));
 
 $("b-create").onclick = () => { closePop(); openCreate("post"); };
 $("h-search").onclick = () => $("b-search").click();
 $("h-create").onclick = () => $("b-create").click();
-$("h-notif").onclick = () => $("b-notif").click();
 
 function renderMoreMenu() {
   const box = $("more");
@@ -3371,7 +3405,6 @@ function buildLens(el, o = {}) {
 if (lensOK) {
   buildLens($("dock"), { scale: 38, bezel: 30 });
   buildLens(document.querySelector(".wm"), { scale: 20, bezel: 14, radius: 16 });
-  buildLens($("notif"), { scale: 30, bezel: 26 });
   buildLens($("more"), { scale: 30, bezel: 26 });
   $$("dialog.glass").forEach((d) => buildLens(d, { scale: 30, bezel: 28 }));
 }
